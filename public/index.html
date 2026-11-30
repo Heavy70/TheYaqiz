@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>يقِظ TheYaqiz – AI Scam Shield | درعك الذكي ضد الاحتيال</title>
 <meta name="description" content="TheYaqiz checks suspicious messages, links and calls before you fall for a scam. يقِظ يساعدك على كشف رسائل الاحتيال وروابطه ومكالماته قبل أن تقع ضحيته.">
-<meta name="theme-color" content="#0a2147">
+<meta name="theme-color" content="#0F1D2B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,9 +18,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@700;800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f2f5fa;--card:#fff;--ink:#0e1c33;--muted:#5d6b82;--line:#e3e8f0;--soft:#f7f9fc;
-  --brand:#0a2147;--brand2:#1f4e8c;--accent:#b02a37;
-  --ok:#0f8a5f;--warn:#b97500;--bad:#c62f3a;--okbg:#e8f6ef;--warnbg:#fff5df;--badbg:#fdecee;
+  --bg:#F4F2EC;--card:#fff;--ink:#0F1D2B;--muted:#4A5666;--line:#D5D9E1;--soft:#FAF8F3;
+  --brand:#0F1D2B;--brand2:#17694D;--accent:#A8232B;
+  --ok:#17694D;--warn:#7A4B00;--bad:#A8232B;--okbg:#E1F2EA;--warnbg:#FFF0C9;--badbg:#FCE7E7;
   --r:18px;--shadow:0 1px 2px rgba(14,28,51,.05),0 8px 24px rgba(14,28,51,.06);
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
@@ -32,7 +32,7 @@ button{font:inherit;color:inherit}
 svg.i{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:20;background:rgba(10,33,71,.97);backdrop-filter:blur(10px);color:#fff;padding:calc(10px + var(--safe-t)) 16px 10px}
+.top{position:sticky;top:0;z-index:20;background:rgba(15,29,43,.97);backdrop-filter:blur(10px);color:#fff;padding:calc(10px + var(--safe-t)) 16px 10px}
 .top .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px}
 /* first header line: Ask Yaqiz at the start of the line (right in Arabic, left in other languages); the rest of the header sits under it */
 .top .askrow{max-width:1000px;margin:0 auto 8px;display:flex;justify-content:flex-start}
@@ -56,7 +56,7 @@ html[dir=rtl] .askbtn{padding:3px 3px 3px 14px}
 .bnav button.on{color:var(--brand)}
 .bnav button.on svg{stroke:var(--brand2)}
 .bnav .fab{margin-top:-24px}
-.bnav .fab span.c{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;box-shadow:0 8px 20px #1f4e8c55;color:#fff}
+.bnav .fab span.c{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;box-shadow:0 8px 20px #17694D55;color:#fff}
 .bnav .fab span.c svg{stroke:#fff;width:24px;height:24px}
 /* balanced header + nav labels in every language */
 .top .in>*{flex:0 0 auto}.top .in>div:not(.sp){min-width:0;flex:0 1 auto}.top .sp{flex:1 1 0}
@@ -84,7 +84,7 @@ h3{font-size:16px;margin:18px 0 6px}
 .hint{color:var(--muted);margin:0 0 14px;font-size:14px}
 
 /* hero */
-.hero{border-radius:16px;padding:12px 16px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#2f5fa8 0%,#0a2147 55%,#050f24 100%);position:relative;overflow:hidden;margin-bottom:14px}
+.hero{border-radius:16px;padding:12px 16px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#2f5fa8 0%,#0F1D2B 55%,#050f24 100%);position:relative;overflow:hidden;margin-bottom:14px}
 .hero::after{content:"";position:absolute;inset:auto -60px -80px auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#ffffff1c,transparent 70%)}
 .hero h2{font-size:17px;line-height:1.4;margin:6px 0 4px}
 .hero .pill{font-size:11px;padding:2px 8px}
@@ -286,6 +286,7 @@ footer .dev b{color:var(--brand)}
     <div class="sp"></div>
     <img class="flag" src="uae-flag.png" alt="" data-i18n-alt="flagAlt" width="251" height="160">
     <button class="lang" id="langBtn" aria-label="Switch language">EN</button>
+    <a class="pill" href="/about.html" style="text-decoration:none;color:#fff">عن يقِظ · About</a>
     <span class="pill" id="statusPill"><span class="dot"></span><span id="statusTxt"></span></span>
   </div>
 </div>
