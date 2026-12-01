@@ -1,10 +1,10 @@
 {
-  "name": "TheYaqiz يقِظ – AI Scam Shield",
-  "short_name": "TheYaqiz يقِظ",
+  "name": "YAQIZ يقِظ – AI Scam Shield",
+  "short_name": "YAQIZ يقِظ",
   "description": "Check suspicious messages, links and calls before you fall for a scam — Arabic & English.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/",
+  "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -45,7 +45,7 @@
   "shortcuts": [
     {
       "name": "افحص رسالة",
-      "url": "/",
+      "url": "/?app=1",
       "icons": [
         {
           "src": "icon-192.png",
