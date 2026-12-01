@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f2f5fa",
-  "theme_color": "#0a2147",
+  "background_color": "#F4F2EC",
+  "theme_color": "#0F1D2B",
   "categories": [
     "security",
     "utilities",
