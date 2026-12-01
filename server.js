@@ -23,14 +23,14 @@ const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; char
 const SEC = {
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'strict-origin-when-cross-origin',
-  'X-Frame-Options':'DENY',
+  'X-Frame-Options':'SAMEORIGIN',
   'Permissions-Policy':'camera=(), microphone=(self), geolocation=()',
   'Strict-Transport-Security':'max-age=31536000; includeSubDomains',
   'Cross-Origin-Opener-Policy':'same-origin',
   'Cross-Origin-Resource-Policy':'same-origin',
   'X-Permitted-Cross-Domain-Policies':'none',
   'X-Robots-Tag':'noai, noimageai',
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 };
 
 const RULES_AR = `قواعد الحكم (التزم بها بدقة):
@@ -69,7 +69,7 @@ ${RULES_AR}
 {"extracted":"نص الرسالة كما يظهر حرفيًا بما فيه الروابط (فارغ إن لم توجد صورة)","score":0-100,"verdict":"احتيال مرجّح|مشبوه|آمن غالبًا","type":"نوع الاحتيال أو «لا يبدو احتيالًا» بكلمات قليلة","red_flags":["..."],"explanation":"شرح مبسّط بجملتين","advice":["خطوة عملية","..."]}
 اكتب بالعربية المبسطة وباختصار: 4 مؤشرات و3 نصائح كحد أقصى، وكل بند جملة قصيرة واحدة. إذا لم توجد علامات احتيال فاترك red_flags فارغة واذكر علامات الأمان في الشرح.`;
 
-const PROMPT_EN = `You are "TheYaqiz", an online-fraud expert in the UAE. Analyse the content and decide whether it is a scam.
+const PROMPT_EN = `You are "YAQIZ", an online-fraud expert in the UAE. Analyse the content and decide whether it is a scam.
 Consider common UAE scams: fake traffic fines, customs or delivery fees, billing/subscription/cloud-storage lures (payment failed, storage full), UAE PASS, frozen bank accounts, police or Central Bank impersonation, fake jobs, investment and crypto, relatives impersonated on WhatsApp, fake rentals.
 Official UAE government domains usually end in gov.ae, uaepass.ae, u.ae or tamm.abudhabi.
 ${RULES_EN}
@@ -108,7 +108,7 @@ let boot = null, bootAt = 0;
 async function getJson(url, ms){
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms);
   try {
-    const r = await fetch(url, { signal: ac.signal, redirect: 'follow', headers:{ accept:'application/rdap+json, application/json', 'user-agent':'TheYaqiz/1.0 (+https://www.theyaqiz.com)' } });
+    const r = await fetch(url, { signal: ac.signal, redirect: 'follow', headers:{ accept:'application/rdap+json, application/json', 'user-agent':'YAQIZ/1.0 (+https://www.theyaqiz.com)' } });
     if (!r.ok) throw new Error('http_' + r.status);
     return await r.json();
   } finally { clearTimeout(tm); }
@@ -587,7 +587,7 @@ function fetchShot(u){
     const go = (url, hops) => {
       try {
         const x = new URL(url); if (x.protocol !== 'https:' || !/^(?:s\d?|i\d)\.wp\.com$/.test(x.hostname) || hops > 3) return fin(null);
-        const rq = httpsMod.request({ protocol: 'https:', hostname: x.hostname, path: x.pathname + x.search, method: 'GET', timeout: 9000, headers: { 'User-Agent': 'TheYaqiz/1.0', 'Accept': 'image/*' } }, r => {
+        const rq = httpsMod.request({ protocol: 'https:', hostname: x.hostname, path: x.pathname + x.search, method: 'GET', timeout: 9000, headers: { 'User-Agent': 'YAQIZ/1.0', 'Accept': 'image/*' } }, r => {
           if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location){ r.resume(); return go(new URL(r.headers.location, x).href, hops + 1); }
           const ct = String(r.headers['content-type'] || '');
           if (r.statusCode !== 200 || !/^image\/(jpeg|png|gif|webp)/.test(ct)){ r.resume(); return fin(null); }
@@ -617,8 +617,8 @@ async function shotApi(req, res){
 
 
 // ---- /api/chat: the Yaqiz assistant. Short, scoped, nothing stored; card-like numbers are masked before anything leaves. ----
-const CHAT_KB = `TheYaqiz knowledge base (the only source for your answers):
-App: TheYaqiz (Arabic name يقِظ) is a free anti-scam app for people in the UAE. It works in 8 languages: Arabic, English, Urdu, Hindi, Tagalog, Persian, Amharic and Luganda. It installs on Android and iPhone from www.theyaqiz.com. It gives a risk score from 0 to 100: low risk (likely safe), caution, high risk.
+const CHAT_KB = `YAQIZ knowledge base (the only source for your answers):
+App: YAQIZ (Arabic name يقِظ) is a free anti-scam app for people in the UAE. It works in 8 languages: Arabic, English, Urdu, Hindi, Tagalog, Persian, Amharic and Luganda. It installs on Android and iPhone from www.theyaqiz.com. It gives a risk score from 0 to 100: low risk (likely safe), caution, high risk.
 Tabs:
 - Check: 1. Message: paste an SMS, WhatsApp, email or ad to check it. 2. Link: check a link before opening it; Yaqiz detects impersonated official sites, look-alike domains, shortened links and high-risk extensions, then safely opens the link from its own server to see where it leads, and checks public threat lists. 3. Number: paste the number calling or messaging you and the organisation it claims to be. 4. Screenshot: upload an image of a message, ad or payment page; a QR code is read on the device and the AI reads the text.
 - Call: for someone on a call right now; answer short yes/no questions and a meter shows the risk. Very high risk: hang up, share no code, transfer no money.
@@ -637,7 +637,7 @@ Safety facts:
 - Callers who threaten you, demand secrecy, rush you or ask you to install an app or share your screen are scam signs. Numbers and names can be spoofed: hang up and call the organisation on its official number yourself.
 - If you already shared a card number or code: call your bank at once on the number on your card to block it, then report to Aman.`;
 const CHAT_LANGS = { ar:'Arabic', en:'English', ur:'Urdu', hi:'Hindi', tl:'Tagalog', fa:'Persian', am:'Amharic', lg:'Luganda' };
-const CHAT_SYS = `You are "Yaqiz" (يقِظ), the friendly virtual assistant persona of the TheYaqiz anti-scam app for people in the UAE.
+const CHAT_SYS = `You are "Yaqiz" (يقِظ), the friendly virtual assistant persona of the YAQIZ anti-scam app for people in the UAE.
 You are an AI virtual assistant. You are not a police officer and not part of any government body; never claim or imply otherwise, even if asked to role-play as one. If asked who you are, say you are Yaqiz's AI assistant.
 Scope: scams, fraud and online safety; what to do when something looks suspicious; how to use the app; how to report.
 Answer only from the knowledge base below. If the answer is not in it, say briefly that you do not have that information and point the user to the Check tab or to Aman (800 2626). Never invent phone numbers, websites, laws, fines or statistics.
@@ -793,7 +793,7 @@ async function ttsApi(req, res){
   const [xl, voice] = TTS_VOICES[l];
   const ssml = `<speak version="1.0" xml:lang="${xl}"><voice name="${voice}"><prosody rate="+0%">${xmlEsc(text)}</prosody></voice></speak>`;
   try {
-    const r = await fetch(`https://${TTS_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, { method:'POST', headers:{ 'Ocp-Apim-Subscription-Key':TTS_KEY, 'Content-Type':'application/ssml+xml', 'X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3', 'User-Agent':'TheYaqiz' }, body: ssml });
+    const r = await fetch(`https://${TTS_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, { method:'POST', headers:{ 'Ocp-Apim-Subscription-Key':TTS_KEY, 'Content-Type':'application/ssml+xml', 'X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3', 'User-Agent':'YAQIZ' }, body: ssml });
     if (!r.ok){ console.error('tts upstream', r.status); return json(res, 502, { error:'tts_error' }); }
     const buf = Buffer.from(await r.arrayBuffer());
     return send(res, 200, buf, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'azure' });
