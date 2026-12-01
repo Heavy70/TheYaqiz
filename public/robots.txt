@@ -15,3 +15,5 @@ User-agent: Applebot-Extended
 User-agent: Diffbot
 User-agent: Omgilibot
 Disallow: /
+
+Sitemap: https://www.theyaqiz.com/sitemap.xml

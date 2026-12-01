@@ -18,7 +18,7 @@ const UH_KEY = (process.env.URLHAUS_AUTH_KEY || '').trim();         // optional:
 const WR_MONTH_CAP = +(process.env.YAQIZ_WR_MONTH_CAP || 90000);   // hard stop below the free tier so it can never bill
 
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8',
-  '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8' };
+  '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8' };
 
 const SEC = {
   'X-Content-Type-Options':'nosniff',
