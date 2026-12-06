@@ -783,6 +783,7 @@ function serveStatic(req, res){
   if (p.includes('\0')) return send(res, 400, 'Bad request');
   /* Home page = the YAQIZ2 landing page; the web checker + Ask Yaqiz stay at /?app=1 (any query string, e.g. ?demo=ask or a share link, still opens the checker) */
   if (p === '/') p = new URL(req.url, 'http://x').search ? '/index.html' : '/about.html';
+  if (p === '/privacy') p = '/privacy.html';
   const f = path.normalize(path.join(PUB, p));
   if (f !== PUB && !f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
   if (path.basename(f).startsWith('.')) return send(res, 404, 'Not found');
