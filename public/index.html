@@ -1112,7 +1112,7 @@ function enableAi(){
 }
 (async()=>{
  const inArtifact=/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)||location.protocol==='blob:'||location.origin==='null';
- if(!inArtifact){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();srv=true;if(j.ai){ai={kind:'server',images:true};enableAi()}if(j.chat){chatOn=true;$('#askTop').classList.remove('hidden');$('#moreChat').classList.remove('hidden');drawNav()}}catch(e){}}
+ if(!inArtifact){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();srv=true;if(j.ai){ai={kind:'server',images:true};enableAi()}if(j.tts)ttsSrv=true;if(j.chat){chatOn=true;$('#askTop').classList.remove('hidden');$('#moreChat').classList.remove('hidden');drawNav()}}catch(e){}}
  if(!ai){try{if(window.claude&&claude.use){sample=await claude.use('sample');if(sample){let im=false;try{im=!!(await sample.limits()).images}catch(e){}ai={kind:'sample',images:im};enableAi()}}}catch(e){}}
  imgNote();
 })();
@@ -1126,10 +1126,12 @@ $('#chatAv').innerHTML=AVATAR;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS='speechSynthesis' in window;
 const SRL={ar:'ar-AE',en:'en-US',ur:'ur-PK',hi:'hi-IN',tl:'fil-PH',fa:'fa-IR',am:'am-ET',lg:'en-UG'};
 let rec=null,listening=false,spkOn=store.get('speak',true)!==false;
-let ttsId=0,ttsKeep=[],ttsUnlocked=false;   /* the web speaks with the device's own free voices only (no paid voice service) */
-function stopSpeak(){ttsId++;try{if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}ttsKeep=[];const a=document.getElementById('chatAv');if(a)a.classList.remove('talk')}
+let ttsId=0,ttsKeep=[],ttsUnlocked=false,ttsSrv=false;   /* server voice = free tiers only (Azure F0, then Google); the device's own male voice is the last resort */
+/* server voice (Azure free tier: Emirati ar-AE Hamdan, then Google; both male): one <audio> element, unlocked inside the user's tap so iPhone plays the reply that arrives later */
+const ttsAudio=new Audio(),TTS_SIL='data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+function stopSpeak(){ttsId++;try{ttsAudio.pause()}catch(e){}try{if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}ttsKeep=[];const a=document.getElementById('chatAv');if(a)a.classList.remove('talk')}
 /* iPhone/Safari and Chrome only allow speech that starts from a tap: a silent utterance inside the tap unlocks the reply that arrives later */
-function ttsUnlock(){if(!spkOn||ttsUnlocked)return;ttsUnlocked=true;try{if(TTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function ttsUnlock(){if(!spkOn||ttsUnlocked)return;ttsUnlocked=true;try{if(ttsSrv){ttsAudio.src=TTS_SIL;ttsAudio.play().catch(()=>{})}if(TTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 function voicesReady(){return new Promise(r=>{try{if(speechSynthesis.getVoices().length)return r();const f=()=>{speechSynthesis.removeEventListener('voiceschanged',f);r()};speechSynthesis.addEventListener('voiceschanged',f);setTimeout(r,1500)}catch(e){r()}})}
 /* free device voices only. Always a MALE voice when the device has one (Arabic: Emirati ar-AE first, e.g. Microsoft Hamdan; then Naayf, Hamed, Majed, Maged, Shakir); natural/online voices before robotic ones */
 const VOICE_MALE=/hamdan|hamed|naayf|majed|maged|shakir|tarik|taim|male|rishi|ravi|hemant|madhur|asad|daniel|ryan|guy|david|mark|george|james|oliver|arthur|alex|fred|thomas|aaron|ahmed|jorge|antoine/i;
@@ -1139,8 +1141,29 @@ function voiceFor(l){const vs=speechSynthesis.getVoices(),L=l.toLowerCase(),p=L.
  const sc=v=>(VOICE_MALE.test(v.name)?60:0)-(VOICE_FEMALE.test(v.name)?60:0)+(p==='ar'&&nl(v)==='ar-ae'?20:0)+(p==='ar'&&/hamdan/i.test(v.name)?10:0)+(nl(v)===L?5:0)+(/natural|neural|online|google/i.test(v.name)?8:0);
  return m.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 function speakLang(x){if(/[\u0600-\u06FF]/.test(x))return lang==='ur'?'ur-PK':lang==='fa'?'fa-IR':'ar-AE';if(/[\u0900-\u097F]/.test(x))return 'hi-IN';if(/[\u1200-\u137F]/.test(x))return 'am-ET';return lang==='tl'?'fil-PH':'en-GB'}
+/* server voice, in two steps so the text and the sound can start together: ttsFetch (get the audio) then ttsPlay */
+async function ttsFetch(x){
+ try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:x,lang})});
+  if(r.ok)return{b:await r.blob()};
+  if(r.status===503){try{const j=await r.clone().json();if(j.error==='voice_unavailable')return{na:true}}catch(e){}}
+ }catch(e){}
+ return null;
+}
+function ttsSplit(x){const s=(String(x).match(/[^.!?؟۔।።\n]+[.!?؟۔।።]*/g)||[x]).map(p=>p.trim()).filter(Boolean),o=[];let f=true;
+ s.forEach(p=>{if(!o.length){o.push(p);return}const k=o.length-1;if(f&&o[0].length<40){o[0]+=' '+p;return}f=false;if(k>=1&&(o[k]+' '+p).length<=450)o[k]+=' '+p;else o.push(p)});
+ return o.slice(0,4)}   /* a short first piece so the voice starts at once; the rest is prepared while it plays */
+function ttsPlayEnd(b,id){return new Promise((res,rej)=>{const a=ttsAudio,av=$('#chatAv');if(a._u)URL.revokeObjectURL(a._u);a._u=URL.createObjectURL(b);a.src=a._u;a.onplay=()=>av&&av.classList.add('talk');a.onended=()=>res();a.onerror=()=>rej(new Error('audio'));a.onpause=()=>{if(id!==ttsId)res()};a.play().catch(rej)})}
+async function ttsChain(ps,id,x){
+ for(let i=0;i<ps.length;i++){
+  const R=await ps[i];if(id!==ttsId)return;
+  if(R&&R.b){try{await ttsPlayEnd(R.b,id)}catch(e){if(i===0&&id===ttsId)speakBrowser(x);break}}
+  else{if(i===0){speakBrowser(x)}break}
+ }
+ if(id===ttsId){const av=$('#chatAv');if(av)av.classList.remove('talk')}
+}
 async function speakTxt(x,force){
  if(!(spkOn||force)||!x)return;
+ if(ttsSrv){stopSpeak();const id=ttsId;ttsChain(ttsSplit(x).map(ttsFetch),id,x);return}   /* server voice; any failure or spent quota falls back to the device voice inside ttsChain */
   speakBrowser(x);
 }
 async function speakBrowser(x){
@@ -1169,7 +1192,7 @@ const ltr=s=>esc(s).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\+?\
 function chatDraw(){
  const box=$('#chatMsgs');if(!box)return;
  const ho=()=>`<div class="ho"><b>${esc(t('hoH'))}</b><div class="hr"><a href="tel:8002626" dir="ltr">800 2626</a><a href="sms:2828" dir="ltr">SMS 2828</a><a href="mailto:aman@adpolice.gov.ae" dir="ltr">aman@adpolice.gov.ae</a><a class="em" href="tel:999">${esc(t('hoEm'))}</a></div></div>`;
- const bot=(x,h,n)=>`<div class="mr"><span class="av">${AVATAR}</span><div class="m b" dir="auto">${ltr(x)}${h?ho():''}</div>${TTS&&n!=null?`<button type="button" class="say" data-say="${n}" title="${esc(t('sayTitle'))}" aria-label="${esc(t('sayTitle'))}"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>`:''}</div>`;
+ const bot=(x,h,n)=>`<div class="mr"><span class="av">${AVATAR}</span><div class="m b" dir="auto">${ltr(x)}${h?ho():''}</div>${(TTS||ttsSrv)&&n!=null?`<button type="button" class="say" data-say="${n}" title="${esc(t('sayTitle'))}" aria-label="${esc(t('sayTitle'))}"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>`:''}</div>`;
  box.innerHTML=bot(t('chatHello'))+chatMsgs.map((m,n)=>m.r==='user'?`<div class="m u" dir="auto">${esc(m.c)}</div>`:bot(m.c,m.h,m.ok?n:null)).join('')+(chatBusy?bot(t('chatWait')):'');
  box.scrollTop=box.scrollHeight;
  const qs=['chatQ1','chatQ4','chatQ5','chatQ2'].concat(last?['chatQ3']:[]);
