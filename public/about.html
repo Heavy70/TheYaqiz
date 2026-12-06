@@ -131,7 +131,7 @@ document.addEventListener('change',e=>{if(e.target.id==='cc'){st.cc=e.target.val
 document.addEventListener('click',e=>{const b=e.target.closest('.case');if(b){st.i=+b.dataset.k;paint()}});
 paint();
 
-/* ===== Ask Yaqiz inside the page: /api/chat; spoken replies: free server voice (Azure F0 Emirati male, then Google male), then the device's own male voice; browser microphone for input ===== */
+/* ===== Ask Yaqiz inside the page: /api/chat; spoken replies: free server voice (Google male), then the device's own male voice; browser microphone for input ===== */
 let cm=[],cbusy=false,spkOn=true,rec=null,listening=false,tid=0,tkeep=[];
 const SL={ar:1,en:1,ur:1,hi:1,fa:1},SRL={ar:'ar-AE',en:'en-US',fr:'fr-FR',es:'es-ES',pt:'pt-BR',ru:'ru-RU',tr:'tr-TR',fa:'fa-IR',ur:'ur-PK',hi:'hi-IN',id:'id-ID',zh:'zh-CN',de:'de-DE'};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,BTTS='speechSynthesis' in window,AUD=new Audio(),SIL="data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";

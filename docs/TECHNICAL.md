@@ -81,13 +81,13 @@ TheYaqiz helps people decide, in the few seconds that matter, whether a message,
  │               5 public phishing lists matched in memory             │
  │  /api/analyze Claude analysis grounded on verified facts            │
  │  /api/chat    Ask Yaqiz assistant (knowledge base, Aman handover)   │
- │  /api/tts     spoken replies: ElevenLabs (Arabic, Emirati voice),   │
- │               Azure neural voices (other languages)                 │
+ │  /api/tts     spoken replies: Google Cloud TTS (male voices),       │
+ │               Google Cloud Text-to-Speech (male voices)             │
  │  /api/health  status of AI, Google checks and list sizes            │
  └─────────────┬──────────────────┬──────────────────┬─────────────────┘
                ▼                  ▼                  ▼
         TLD RDAP servers   Google Web Risk /   Anthropic Claude API ·
-                                               ElevenLabs · Azure Speech
+                                               Google Cloud TTS
         (rdap.org fallback) Safe Browsing
                            Public feeds (downloaded every 6 h):
                            OpenPhish · URLhaus · Phishunt ·
@@ -236,7 +236,7 @@ The verdict lists up to four reasons. A direct link `/?pay=<url>` opens Safe Pay
 - Persona: a fixed name and picture (a young Emirati man with the TheYaqiz shield), always labelled "AI virtual assistant — not an official body". It never claims to be police or a government employee.
 - Grounding: the assistant answers only from a built-in TheYaqiz knowledge base (how each tab works, UAE safety facts, the official Aman channels). If the answer is not there, it says so and points to the Check tab or Aman. When the user has paid, shared a code or is threatened, the reply ends with a handover flag and the app shows the Aman buttons (800 2626, SMS 2828, email, 999).
 - Language: replies follow the user's language (eight languages); Arabic replies are written in a friendly Emirati dialect with an explicit vocabulary list and banned Modern Standard forms.
-- Voices: Arabic is read by an Emirati-dialect voice from ElevenLabs (model `eleven_v4`, daily character cap); English by the British `en-GB-RyanNeural` voice and Urdu, Hindi, Tagalog, Persian and Amharic by native Azure neural voices; Arabic falls back to the Emirati Azure voice `ar-AE-HamdanNeural`, and any language without a server voice (Luganda) falls back to the browser's own voice. Audio is unlocked inside the user's tap so it also plays on iPhone.
+- Voices: spoken replies use Google Cloud Text-to-Speech male WaveNet voices (Arabic `ar-XA-Wavenet-B`, English `en-GB-Wavenet-B`, Urdu, Hindi, Tagalog) through the Cloud Run service account, with a daily character cap; any language without a Google voice (Persian, Amharic, Luganda) or any time the cap is spent falls back to the browser's own male voice. Audio is unlocked inside the user's tap so it also plays on iPhone.
 
 **Why not a custom-trained classifier now:** no large labelled dataset of UAE scam messages exists for a hackathon timeframe. Rules plus a grounded LLM give higher, auditable accuracy today. A trained classifier is planned once a consented, labelled local dataset is collected (section 11).
 
@@ -250,7 +250,7 @@ The verdict lists up to four reasons. A direct link `/?pay=<url>` opens Safe Pay
 | Links / domains in the message | Sent to our server **without the message text**, to open the link and check age and reputation | Kept only in a short in-memory cache (hours) for speed; never written to disk |
 | Hostname sent to Google | Only the hostname/URL, for Web Risk / Safe Browsing | By Google under its API terms |
 | Voice questions to "Ask Yaqiz" (optional, microphone button) | Converted to text by the browser's own speech-recognition service (the browser vendor's cloud, e.g. Google for Chrome); Yaqiz receives only the resulting text and never the audio | Nothing recorded or stored by Yaqiz |
-| Spoken replies of "Ask Yaqiz" (can be switched off) | Only the assistant's reply text (card-like numbers masked) is sent to ElevenLabs (Arabic) or Azure Speech (other languages) to make the audio; limits 60 replies/IP/day and daily character caps | Not stored |
+| Spoken replies of "Ask Yaqiz" (can be switched off) | Only the assistant's reply text (card-like numbers masked) is sent to Google Cloud Text-to-Speech to make the audio; limits 60 replies/IP/day and a daily character cap | Not stored |
 | Page screenshot (only when the user taps the button) | The link, never the message, goes to our server and then to the WordPress mShots screenshot service, which loads the page on its own servers | Not stored by us; kept in a short in-memory cache (30 minutes); the third-party service has its own terms |
 | Phone number in the quick number check | Checked on the device | No |
 | Questions typed to the "Ask Yaqiz" assistant (optional feature) | Sent to our server and to the Claude API to generate the reply; card-like numbers masked first | Not stored; the conversation exists only in the open page |
@@ -348,7 +348,7 @@ The "Ask Yaqiz" assistant. Body: `{ "messages": [{"role":"user","content":"..."}
 
 ### `POST /api/tts`
 
-Spoken reply for Ask Yaqiz. Body: `{ "text": "...", "lang": "ar" }` (text up to 2,500 characters; card-like numbers masked). Returns `audio/mpeg`. Arabic uses the ElevenLabs Emirati voice when configured, then Azure `ar-AE-HamdanNeural`; other languages use Azure neural voices. Errors: `404 no_voice` (no server voice for the language; the app uses the browser voice), `429 limit`, `503 tts_off`, `502 tts_error`.
+Spoken reply for Ask Yaqiz. Body: `{ "text": "...", "lang": "ar" }` (text up to 2,500 characters; card-like numbers masked). Returns `audio/mpeg`. Voices are Google Cloud Text-to-Speech male WaveNet voices. Errors: `404 no_voice` (no server voice for the language; the app uses the browser voice), `429 limit`, `503 tts_off`, `503 voice_unavailable` (Google off or its daily cap spent; the app uses the browser voice).
 
 ---
 
@@ -381,8 +381,8 @@ We do not tune the engine on the cases we report. Each new batch is written with
 | Domain and edge | www.theyaqiz.com and theyaqiz.com, DNS and proxy on Cloudflare (Free plan) in front of Cloud Run |
 | Runtime | Node.js 20+, `node server.js`, listens on `$PORT` (default 8080) |
 | Instances | Single instance (in-memory rate limits and caches) |
-| Secrets | `ANTHROPIC_API_KEY`, `YAQIZ_CHAT_KEY`, `WEBRISK_API_KEY`, `AZURE_SPEECH_KEY`, `ELEVENLABS_API_KEY`, optional `GSB_API_KEY`, `URLHAUS_AUTH_KEY` from Secret Manager |
-| Tunables | `YAQIZ_MODEL`, `YAQIZ_PER_IP_DAY`, `YAQIZ_GLOBAL_DAY`, `YAQIZ_WR_MONTH_CAP`, `AZURE_SPEECH_REGION`, `ELEVEN_VOICE_AR`, `ELEVEN_MODEL`, `YAQIZ_EL_CHARS_DAY`, `YAQIZ_TTS_CHARS_DAY` |
+| Secrets | `ANTHROPIC_API_KEY`, `YAQIZ_CHAT_KEY`, `WEBRISK_API_KEY`, optional `GSB_API_KEY`, `URLHAUS_AUTH_KEY` from Secret Manager |
+| Tunables | `YAQIZ_MODEL`, `YAQIZ_PER_IP_DAY`, `YAQIZ_GLOBAL_DAY`, `YAQIZ_WR_MONTH_CAP`, `YAQIZ_GOOGLE_TTS`, `YAQIZ_GOOGLE_CHARS_DAY`, `YAQIZ_TTS_PER_IP_DAY` |
 
 **Run locally**
 
