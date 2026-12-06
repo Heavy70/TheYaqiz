@@ -131,22 +131,25 @@ document.addEventListener('change',e=>{if(e.target.id==='cc'){st.cc=e.target.val
 document.addEventListener('click',e=>{const b=e.target.closest('.case');if(b){st.i=+b.dataset.k;paint()}});
 paint();
 
-/* ===== Ask Yaqiz inside the page: /api/chat; spoken replies use the device's own free MALE voice (no paid voice service), browser microphone for input ===== */
+/* ===== Ask Yaqiz inside the page: /api/chat; spoken replies: free server voice (Azure F0 Emirati male, then Google male), then the device's own male voice; browser microphone for input ===== */
 let cm=[],cbusy=false,spkOn=true,rec=null,listening=false,tid=0,tkeep=[];
 const SL={ar:1,en:1,ur:1,hi:1,fa:1},SRL={ar:'ar-AE',en:'en-US',fr:'fr-FR',es:'es-ES',pt:'pt-BR',ru:'ru-RU',tr:'tr-TR',fa:'fa-IR',ur:'ur-PK',hi:'hi-IN',id:'id-ID',zh:'zh-CN',de:'de-DE'};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition,BTTS='speechSynthesis' in window;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,BTTS='speechSynthesis' in window,AUD=new Audio(),SIL="data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
 let unlocked=false;
 const tt=()=>D.T[st.lang]||D.T.en;
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function unlock(){if(!spkOn||unlocked)return;unlocked=true;try{if(BTTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
-function stopSay(){tid++;try{if(BTTS)speechSynthesis.cancel()}catch(e){}tkeep=[];document.querySelectorAll('.av.talk').forEach(a=>a.classList.remove('talk'))}
+function unlock(){if(!spkOn||unlocked)return;unlocked=true;try{AUD.src=SIL;AUD.play().catch(()=>{});if(BTTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function stopSay(){tid++;try{AUD.pause()}catch(e){}try{if(BTTS)speechSynthesis.cancel()}catch(e){}tkeep=[];document.querySelectorAll('.av.talk').forEach(a=>a.classList.remove('talk'))}
+function splitTxt(x){const s=(String(x).match(/[^.!?؟۔।。\n]+[.!?؟۔।。]*/g)||[x]).map(p=>p.trim()).filter(Boolean),o=[];s.forEach(p=>{const k=o.length-1;if(k>=0&&(o[k]+' '+p).length<=300)o[k]+=' '+p;else o.push(p)});return o.slice(0,4)}
+async function fetchTts(x){try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:x,lang:st.lang})});if(r.ok)return await r.blob()}catch(e){}return null}
+function playBlob(b,id){return new Promise((res,rej)=>{if(AUD._u)URL.revokeObjectURL(AUD._u);AUD._u=URL.createObjectURL(b);AUD.src=AUD._u;AUD.onended=()=>res();AUD.onerror=()=>rej(new Error('a'));AUD.onpause=()=>{if(id!==tid)res()};AUD.play().then(()=>{const a=document.querySelector('.mr:last-child .av');if(a)a.classList.add('talk')}).catch(rej)})}
 const VMALE=/hamdan|hamed|naayf|majed|maged|shakir|tarik|taim|male|rishi|ravi|hemant|madhur|asad|daniel|ryan|guy|david|mark|george|james|oliver|arthur|alex|fred|thomas|aaron|ahmed|jorge|antoine/i,VFEMALE=/female|fatima|hoda|salma|laila|zariyah|zira|hazel|susan|libby|sonia|samantha|victoria|karen|moira|tessa|serena|kalpana|swara|heera|uzma|ananya|blessica|rosa|joana|zhiyu|siri/i;
 /* a male voice whenever the device has one (Arabic: Emirati ar-AE first, e.g. Microsoft Hamdan); natural/online voices before robotic ones */
 function maleVoice(l){const vs=speechSynthesis.getVoices(),L=l.toLowerCase(),p=L.slice(0,2),nl=v=>v.lang.toLowerCase().replace('_','-'),m=vs.filter(v=>nl(v).startsWith(p));if(!m.length)return null;
  const sc=v=>(VMALE.test(v.name)?60:0)-(VFEMALE.test(v.name)?60:0)+(p==='ar'&&nl(v)==='ar-ae'?20:0)+(p==='ar'&&/hamdan/i.test(v.name)?10:0)+(nl(v)===L?5:0)+(/natural|neural|online|google/i.test(v.name)?8:0);
  return m.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 function voicesReady(){return new Promise(r=>{try{if(speechSynthesis.getVoices().length)return r();const f=()=>{speechSynthesis.removeEventListener('voiceschanged',f);r()};speechSynthesis.addEventListener('voiceschanged',f);setTimeout(r,1500)}catch(e){r()}})}
-async function say(x){if(!spkOn||!x||!BTTS)return;stopSay();const id=tid;await voicesReady();await new Promise(r=>setTimeout(r,150));if(id!==tid)return;   /* Chrome drops a speak() issued right after cancel() */
+async function browserSay(x,id){if(!BTTS)return;stopSay();id=tid;await voicesReady();await new Promise(r=>setTimeout(r,150));if(id!==tid)return;   /* Chrome drops a speak() issued right after cancel() */
  const l=/[\u0600-\u06FF]/.test(x)?(st.lang==='ur'?'ur-PK':st.lang==='fa'?'fa-IR':'ar-AE'):/[\u0900-\u097F]/.test(x)?'hi-IN':'en-GB',v=maleVoice(l),parts=[];
  (x.match(/[^.!?؟۔।\n]+[.!?؟۔।]*/g)||[x]).forEach(q=>{q=q.trim();if(!q)return;const k=parts.length-1;if(k>=0&&(parts[k]+' '+q).length<=260)parts[k]+=' '+q;else parts.push(q)});
  parts.forEach((q,n)=>{const u=new SpeechSynthesisUtterance(q);u.lang=v?v.lang:l;if(v)u.voice=v;u.rate=v&&/natural|neural|online|google/i.test(v.name)?1.05:1.2;if(!(v&&VMALE.test(v.name)))u.pitch=.8;
@@ -154,6 +157,9 @@ async function say(x){if(!spkOn||!x||!BTTS)return;stopSay();const id=tid;await v
   if(n===parts.length-1)u.onend=u.onerror=()=>document.querySelectorAll('.av.talk').forEach(a=>a.classList.remove('talk'));
   tkeep.push(u);speechSynthesis.speak(u)});
  try{speechSynthesis.resume()}catch(e){}}
+async function say(x){if(!spkOn||!x)return;stopSay();const id=tid,ps=splitTxt(x).map(fetchTts);
+ for(let i=0;i<ps.length;i++){const b=await ps[i];if(id!==tid)return;if(!b){if(i===0)browserSay(x,id);break}try{await playBlob(b,id)}catch(e){if(i===0)browserSay(x,id);break}}
+ document.querySelectorAll('.av.talk').forEach(a=>a.classList.remove('talk'))}
 function draw(){const t=tt(),box=$('msgs');
  const bot=x=>`<div class="mr"><span class="av"><img src="/persona.jpg" alt=""></span><div class="m b" dir="auto">${esc(x)}</div></div>`;
  box.innerHTML=bot(t.c_hello)+cm.map(m=>m.r==='user'?`<div class="m u" dir="auto">${esc(m.c)}</div>`:bot(m.c)).join('')+(cbusy?bot(t.c_wait):'');

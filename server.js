@@ -34,7 +34,7 @@ const SEC = {
   'Cross-Origin-Resource-Policy':'same-origin',
   'X-Permitted-Cross-Domain-Policies':'none',
   'X-Robots-Tag':'noai, noimageai',
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 };
 
 const RULES_AR = `قواعد الحكم (التزم بها بدقة):
@@ -725,7 +725,76 @@ const CHAT_FALLBACK = {
   ar: 'ما قدرت أجاوب على هالسؤال الحين. إذا عندك مسج أو رابط أو رقم تشك فيه، افحصه من تبويب Check. وإذا تبا تبلّغ، كلّم أمان على 800 2626 أو أرسل مسج على 2828، وفي الخطر اتصل على 999.',
   en: 'I couldn’t answer that just now. If you have a suspicious message, link or number, check it in the Check tab. To report, contact Aman on 800 2626 or SMS 2828, and call 999 in an emergency.' };
 
-// ---- voice: the web speaks with the visitor's own device voices (free). This server has no paid text-to-speech. ----
+// ---- /api/tts: spoken replies, free tiers only. Azure Speech F0 (Emirati ar-AE Hamdan, male) first; when it is exhausted Google Cloud Text-to-Speech (male); when both are out the browser's own voice speaks. Hard daily caps keep it inside the free tiers. Nothing stored. ----
+const TTS_KEY = (process.env.AZURE_SPEECH_KEY || '').trim(), TTS_REGION = (process.env.AZURE_SPEECH_REGION || 'uaenorth').trim();
+const GTTS_ON = !/^(0|false|off)$/i.test(process.env.YAQIZ_GOOGLE_TTS || 'on');
+const TTS_PER_IP_DAY = +(process.env.YAQIZ_TTS_PER_IP_DAY || 60);
+const AZ_CHARS_DAY = +(process.env.YAQIZ_AZURE_CHARS_DAY || 15000);    /* about 450k characters a month: inside the 500k free tier */
+const GG_CHARS_DAY = +(process.env.YAQIZ_GOOGLE_CHARS_DAY || 25000);   /* about 750k characters a month: inside the 1M free WaveNet tier */
+const AZ_VOICES = { ar:['ar-AE','ar-AE-HamdanNeural'], en:['en-GB','en-GB-RyanNeural'], ur:['ur-PK','ur-PK-AsadNeural'], hi:['hi-IN','hi-IN-MadhurNeural'], tl:['fil-PH','fil-PH-AngeloNeural'], fa:['fa-IR','fa-IR-FaridNeural'], am:['am-ET','am-ET-AmehaNeural'] };
+const GG_VOICES = { ar:['ar-XA','ar-XA-Wavenet-B'], en:['en-GB','en-GB-Wavenet-B'], ur:['ur-IN','ur-IN-Wavenet-B'], hi:['hi-IN','hi-IN-Wavenet-B'], tl:['fil-PH','fil-PH-Wavenet-C'] };   /* all male voices; Persian and Amharic have no Google voice: the browser speaks */
+function ttsLang(text, ui){
+  if (/[ሀ-፿]/.test(text)) return 'am';
+  if (/[ऀ-ॿ]/.test(text)) return 'hi';
+  if (/[؀-ۿ]/.test(text)) return ui === 'ur' || ui === 'fa' ? ui : 'ar';
+  return ui === 'tl' ? 'tl' : ui === 'lg' ? null : 'en';   /* no neural voice for Luganda: the browser voice is used */
+}
+function xmlEsc(x){ return x.replace(/[<>&'"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', "'":'&apos;', '"':'&quot;' }[c])); }
+const ttsDay = () => new Date().toISOString().slice(0, 10);
+let ttDay = ttsDay(), ttIp = new Map(), azChars = 0, ggChars = 0, azDownUntil = 0, ggDownUntil = 0;
+function ttsRoll(){ const d = ttsDay(); if (d !== ttDay){ ttDay = d; ttIp = new Map(); azChars = 0; ggChars = 0; } }
+function allowTtsIp(ip){ ttsRoll(); const k = ttIp.get(ip) || 0; if (k >= TTS_PER_IP_DAY) return false; ttIp.set(ip, k + 1); return true; }
+/* Azure Speech (free tier F0). 401/403/429 = the free quota is spent or the key is refused: stand down for an hour, Google takes over */
+async function azureTts(text, l){
+  if (!TTS_KEY || !AZ_VOICES[l] || Date.now() < azDownUntil) return null;
+  ttsRoll(); if (azChars + text.length > AZ_CHARS_DAY) return null;
+  const [xl, voice] = AZ_VOICES[l];
+  const ssml = `<speak version="1.0" xml:lang="${xl}"><voice name="${voice}"><prosody rate="+0%">${xmlEsc(text)}</prosody></voice></speak>`;
+  try {
+    const r = await fetch(`https://${TTS_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, { method:'POST', headers:{ 'Ocp-Apim-Subscription-Key':TTS_KEY, 'Content-Type':'application/ssml+xml', 'X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3', 'User-Agent':'yaqiz' }, body:ssml, signal:AbortSignal.timeout(9000) });
+    if (r.status === 401 || r.status === 403 || r.status === 429){ azDownUntil = Date.now() + 3600e3; console.error('tts azure stands down', r.status); return null; }
+    if (!r.ok){ console.error('tts azure upstream', r.status); return null; }
+    azChars += text.length;
+    return Buffer.from(await r.arrayBuffer());
+  } catch(e){ console.error('tts azure', e.message); return null; }
+}
+/* Google Cloud Text-to-Speech with the Cloud Run service account (no key to manage). Needs the texttospeech API enabled on the project. */
+let ggTok = { v:'', exp:0 };
+async function googleToken(){
+  if (ggTok.v && Date.now() < ggTok.exp) return ggTok.v;
+  const r = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', { headers:{ 'Metadata-Flavor':'Google' }, signal:AbortSignal.timeout(2500) });
+  if (!r.ok) throw new Error('metadata ' + r.status);
+  const j = await r.json(); ggTok = { v:j.access_token, exp:Date.now() + Math.max(60, (j.expires_in || 300) - 60) * 1000 };
+  return ggTok.v;
+}
+async function googleTts(text, l){
+  if (!GTTS_ON || !GG_VOICES[l] || Date.now() < ggDownUntil) return null;
+  ttsRoll(); if (ggChars + text.length > GG_CHARS_DAY) return null;
+  const [code, name] = GG_VOICES[l];
+  try {
+    const tok = await googleToken();
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method:'POST', headers:{ Authorization:'Bearer ' + tok, 'Content-Type':'application/json' },
+      body:JSON.stringify({ input:{ text }, voice:{ languageCode:code, name }, audioConfig:{ audioEncoding:'MP3', speakingRate:1.0 } }), signal:AbortSignal.timeout(9000) });
+    if (r.status === 401 || r.status === 403 || r.status === 429){ ggDownUntil = Date.now() + 3600e3; ggTok = { v:'', exp:0 }; console.error('tts google stands down', r.status); return null; }
+    if (!r.ok){ console.error('tts google upstream', r.status); return null; }
+    const j = await r.json(); if (!j.audioContent) return null;
+    ggChars += text.length;
+    return Buffer.from(j.audioContent, 'base64');
+  } catch(e){ console.error('tts google', e.message); return null; }
+}
+const ttsAvailable = () => !!TTS_KEY || GTTS_ON;
+async function ttsApi(req, res){
+  if (!ttsAvailable()) return json(res, 503, { error:'tts_off' });
+  let b; try { b = JSON.parse(await readBody(req, 16 * 1024)); } catch(e){ return json(res, 400, { error:'bad_request' }); }
+  const text = typeof b.text === 'string' ? maskNums(b.text.trim()).slice(0, 2500) : '';
+  if (!text) return json(res, 400, { error:'bad_request' });
+  const l = ttsLang(text, CHAT_LANGS[b.lang] ? b.lang : 'en');
+  if (!l) return json(res, 404, { error:'no_voice' });
+  if (!allowTtsIp(clientIp(req))) return json(res, 429, { error:'limit' });
+  const az = await azureTts(text, l); if (az) return send(res, 200, az, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'azure' });
+  const gg = await googleTts(text, l); if (gg) return send(res, 200, gg, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'google' });
+  return json(res, 503, { error:'voice_unavailable' });   /* both free tiers are spent: the page speaks with the browser's own voice */
+}
 
 function serveStatic(req, res){
   let p;
@@ -800,7 +869,7 @@ function route(req, res){
   if (url === '/api/shot' || url === '/api/watch') return json(res, 403, { error:'app_only' });
   /* the check pipeline needs a pass from /api/gate (one free check = one pass) */
   if ((url === '/api/domain' || url === '/api/open' || url === '/api/analyze') && !WEB_GATE.check(req.headers['x-web-pass'], clientIp(req))) return json(res, 403, { error:'gate' });
-  if (url === '/api/health') return json(res, 200, { ok:true, ai: !!KEY, chat: !!CHAT_KEY, tts:false });
+  if (url === '/api/health') return json(res, 200, { ok:true, ai: !!KEY, chat: !!CHAT_KEY, tts: ttsAvailable() });
   if (url === '/api/domain' && req.method === 'GET') return domainApi(req, res).catch(() => json(res, 500, { error:'server' }));
   if (url === '/api/watch' && req.method === 'GET') return watchApi(req, res).catch(() => json(res, 500, { error:'server' }));
   if (url === '/api/open' && req.method === 'GET') return openApi(req, res).catch(() => json(res, 500, { error:'server' }));
@@ -809,7 +878,10 @@ function route(req, res){
     if (req.method !== 'POST') return json(res, 405, { error:'method' });
     return chatApi(req, res).catch(e => { console.error('chat', e && e.message); json(res, 500, { error:'server' }); });
   }
-  if (url === '/api/tts') return json(res, 410, { error:'tts_off' });
+  if (url === '/api/tts'){
+    if (req.method !== 'POST') return json(res, 405, { error:'method' });
+    return ttsApi(req, res).catch(e => { console.error('tts', e && e.message); json(res, 500, { error:'server' }); });
+  }
   if (url === '/api/analyze'){
     if (req.method !== 'POST') return json(res, 405, { error:'method' });
     return analyze(req, res).catch(e => { console.error('analyze', e && e.message); json(res, 500, { error:'server' }); });
@@ -817,4 +889,4 @@ function route(req, res){
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
   serveStatic(req, res);
 }
-if (typeof module !== 'undefined') module.exports = { cleanChat, maskNums, CHAT_SYS, refreshWatch, hostFacts, TEL_LINE };
+if (typeof module !== 'undefined') module.exports = { cleanChat, maskNums, CHAT_SYS, ttsLang, xmlEsc, AZ_VOICES, GG_VOICES, refreshWatch, hostFacts, TEL_LINE };
