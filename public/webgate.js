@@ -1,0 +1,367 @@
+/* Yaqiz web gate: the website is a free taste of the app, not a replacement for it.
+   - a few free checks a day per visitor (browser LocalStorage + cookie here, IP on the server: the server is the authority)
+   - basic verdict only; the detailed analysis sits behind a locked "available in the app only" card
+   - no history, no screenshot/OCR, no live campaign feed, no installable web app
+   - Cloudflare Turnstile before a free check is granted, when the server has a site key
+   Store links are intentionally absent: the apps are shown as "Coming soon" (no links, no QR code).
+   Loaded before the page script; the page calls WebGate.init() once, just before its first paint. */
+(function () {
+  'use strict';
+
+  /* ---------- strings (Arabic, English; every other language falls back to English) ---------- */
+  var S = {
+    ar: {
+      soon: 'قريبًا', badgeAria: '{s} — قريبًا',
+      left: 'متبقٍ لك {n} من {m} فحوصات مجانية اليوم', leftNone: 'انتهت فحوصاتك المجانية اليوم ({m} من {m})',
+      limT: 'انتهى الحد المجاني اليوم',
+      limP: 'استهلكت الحد المجاني اليومي على الويب. حمّل تطبيق يقظ للحصول على فحص غير محدود وحماية تلقائية فورية للرسائل.',
+      limS: 'التطبيق قريبًا على المتجرين. وتتجدد فحوصاتك المجانية على الويب غدًا.',
+      ok: 'حسنًا', capErr: 'تعذّر التحقق الأمني. أعد المحاولة بعد لحظات.', busy: 'جارٍ استكمال الفحص…',
+      lockT: 'متاح في التطبيق فقط', lockD: 'الويب يعرض النتيجة الأساسية فقط. القيمة الكاملة داخل تطبيق يقِظ:',
+      lock1: 'سجل البلاغات السابقة وتفاصيل الجهة المرسلة', lock2: 'تحليل الروابط المخفية والتصيّد (Deep Link & Phishing)', lock3: 'تنبيهات استباقية بالحملات الاحتيالية الجديدة',
+      bnT: 'تطبيق يقِظ: حماية تلقائية لرسائلك', bnS: 'قريبًا على App Store وGoogle Play', close: 'إغلاق',
+      promoT: 'حماية تلقائية على هاتفك', promoD: 'تطبيق يقِظ يفحص الرسائل الواردة تلقائيًا وينبّهك فورًا قبل أن تضغط. الويب للتجربة اليدوية فقط.',
+      heroD: 'حماية تلقائية على الهاتف: يفحص تطبيق يقِظ رسائلك الواردة وينبّهك فورًا، دون نسخ ولصق.',
+      cmpH: 'الويب أم التطبيق؟', cmpCap: 'مقارنة بين فحص الويب وتطبيق يقِظ', cmpF: 'الميزة', cmpW: 'الويب', cmpA: 'التطبيق',
+      r1: 'طريقة الفحص', w1: 'نسخ ولصق يدوي', a1: 'تلقائي للرسائل الواردة',
+      r2: 'عدد الفحوصات', w2: '{n} فحوصات مجانية يوميًا', a2: 'غير محدود',
+      r3: 'تفاصيل النتيجة', w3: 'النتيجة الأساسية فقط', a3: 'كاملة: الجهة المرسلة والروابط المخفية والبلاغات السابقة',
+      r4: 'التنبيهات', w4: 'غير متوفرة', a4: 'فورية بالحملات الجديدة',
+      r5: 'الحماية', w5: 'خطوة يدوية بطيئة', a5: 'متكاملة وتلقائية'
+    },
+    en: {
+      soon: 'Coming soon', badgeAria: '{s} — Coming soon',
+      left: '{n} of {m} free checks left today', leftNone: 'No free checks left today ({m} of {m} used)',
+      limT: 'Daily free limit reached',
+      limP: 'You have used today’s free checks on the web. Get the Yaqiz app for unlimited checks and instant automatic protection for your messages.',
+      limS: 'The app is coming soon to both stores. Your free web checks renew tomorrow.',
+      ok: 'OK', capErr: 'The security check failed. Please try again in a moment.', busy: 'Finishing the check…',
+      lockT: 'Available in the app only', lockD: 'The web shows the basic verdict only. The full value is inside the Yaqiz app:',
+      lock1: 'Past scam reports and sender details', lock2: 'Hidden-link and phishing deep analysis', lock3: 'Proactive alerts on new scam campaigns',
+      bnT: 'Yaqiz app: automatic protection for your messages', bnS: 'Coming soon to the App Store and Google Play', close: 'Close',
+      promoT: 'Automatic protection on your phone', promoD: 'The Yaqiz app checks incoming messages automatically and warns you before you tap. The web is for manual trials only.',
+      heroD: 'Automatic protection on your phone: the Yaqiz app checks your incoming messages and warns you at once, with no copy and paste.',
+      cmpH: 'Web or app?', cmpCap: 'Web check compared with the Yaqiz app', cmpF: 'Feature', cmpW: 'Web', cmpA: 'App',
+      r1: 'How it checks', w1: 'Manual copy and paste', a1: 'Automatic for incoming messages',
+      r2: 'Number of checks', w2: '{n} free checks a day', a2: 'Unlimited',
+      r3: 'Result detail', w3: 'Basic verdict only', a3: 'Full: sender, hidden links and past reports',
+      r4: 'Alerts', w4: 'Not available', a4: 'Instant, for new campaigns',
+      r5: 'Protection', w5: 'A slow manual step', a5: 'Complete and automatic'
+    }
+  };
+  var getLang = function () { return document.documentElement.lang || 'en'; };
+  function s(k, v) {
+    var l = getLang(), d = S[l] || S.en, x = d[k] != null ? d[k] : S.en[k];
+    return String(x == null ? '' : x).replace(/\{(\w+)\}/g, function (_, n) { return v && v[n] != null ? v[n] : ''; });
+  }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- style (logical properties only, so Arabic RTL and every LTR language render the same) ---------- */
+  var CSS = [
+    ':root{--wg-ink:#0F1D2B;--wg-mut:#4A5666;--wg-line:#D5D9E1;--wg-soft:#FAF8F3;--wg-brand:#17694D;--wg-gold:#C79A3D;--wg-night:#0F1D2B}',
+    '.wg #m-img,.wg #seg [data-m="img"],.wg .qa[data-mode="img"],.wg #installBar,.wg #moreInstall,.wg #clearHist,.wg #msgAi,.wg #iosSheet{display:none!important}',
+    '.wg-badge{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:12px;background:var(--wg-night);color:#fff;border:1px solid #4A5666;cursor:default;user-select:none;line-height:1.2;text-align:start}',
+    '.wg-badge svg{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+    '.wg-badge small{display:block;font-size:11px;color:var(--wg-gold);font-weight:700}.wg-badge b{display:block;font-size:15px;font-weight:700}',
+    '.wg-badges{display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
+    '.wg-left{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--wg-mut)}.wg-left.none{color:#A8232B}',
+    '.wg-off{opacity:.55}',
+    '.wg-busy{margin:8px 0 0;font-size:13px;color:var(--wg-mut)}',
+    '.wg-lock{margin-top:14px;border:1px dashed var(--wg-gold);border-radius:14px;background:var(--wg-soft);padding:14px 16px;color:var(--wg-ink)}',
+    '.wg-lock-h{display:flex;align-items:center;gap:8px;font-size:16px}.wg-lock-h svg,.wg-ic svg{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+    '.wg-lock p{margin:6px 0 10px;font-size:13.5px;color:var(--wg-mut)}',
+    '.wg-lock ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}',
+    '.wg-lock li{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:4px 10px;font-size:14px;font-weight:600}',
+    '.wg-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fff;border:1px solid var(--wg-line);color:var(--wg-mut);flex:0 0 auto}',
+    '.wg-blur{display:block;grid-column:2;width:min(120px,60%);height:10px;border-radius:6px;background:linear-gradient(90deg,#c9ced8,#e6e8ee);filter:blur(3px)}',
+    '.wg-promo{margin:14px 0;border-radius:var(--r,18px);background:var(--wg-night);color:#fff;padding:16px 18px}',
+    '.wg-promo h3{margin:0 0 4px;font-size:17px;color:#fff}.wg-promo p{margin:0 0 12px;font-size:14px;color:#D5D9E1}',
+    '.wg-cmp-wrap{overflow-x:auto;margin-top:18px;border:1px solid var(--wg-line);border-radius:16px;background:#fff}',
+    '.wg-cmp{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}',
+    '@media (max-width:600px){.wg-cmp{font-size:13px}.wg-cmp th,.wg-cmp td{padding:9px 8px}.wg-cmp thead th:first-child,.wg-cmp tbody th{width:27%}.wg-cmp td{overflow-wrap:anywhere}}',
+    '.wg-cmp th,.wg-cmp td{padding:12px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--wg-line)}',
+    '.wg-cmp thead th{background:var(--wg-night);color:#fff;font-weight:700}.wg-cmp tbody th{font-weight:700;color:var(--wg-ink);background:var(--wg-soft)}',
+    '.wg-cmp tbody tr:last-child th,.wg-cmp tbody tr:last-child td{border-bottom:0}',
+    '.wg-cmp td.app{font-weight:600;color:var(--wg-brand)}.wg-cmp td.web{color:var(--wg-mut)}',
+    '.wg-hero{margin:14px 0 0;max-width:540px}.wg-hero p{margin:0 0 14px!important;font-size:15.5px!important;color:#D5D9E1}',
+    '#wg-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(15,29,43,.62)}',
+    '#wg-modal .pn{width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;color:var(--wg-ink);border-radius:18px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:start}',
+    '#wg-modal h2{margin:0 0 8px;font-size:20px;line-height:1.35}#wg-modal p{margin:0 0 12px;font-size:15px;line-height:1.7}#wg-modal .sub{color:var(--wg-mut);font-size:13.5px}',
+    '#wg-modal .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}',
+    '#wg-modal button{font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--wg-night);color:#fff;padding:11px 22px;cursor:pointer}#wg-modal button:focus-visible{outline:3px solid var(--wg-gold);outline-offset:2px}',
+    '#wg-ts{position:fixed;inset-inline:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:150;display:flex;justify-content:center;pointer-events:none}#wg-ts>*{pointer-events:auto}',
+    '#wg-banner{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--wg-gold);color:#0F1D2B;font-size:13px;line-height:1.35}',
+    '#wg-banner .tx{flex:1;min-width:0}#wg-banner b{display:block;font-size:13.5px}#wg-banner span{display:block;font-weight:600}',
+    '#wg-banner button{flex:0 0 auto;width:32px;height:32px;border:0;border-radius:50%;background:rgba(15,29,43,.14);color:#0F1D2B;font-size:20px;line-height:1;cursor:pointer}',
+    '.wg-bn .top,.wg-bn .nav{top:var(--wg-bn,0px)!important}',
+    '@media (prefers-color-scheme:dark){#wg-modal .pn{background:#16283a;color:#f3f1ea}#wg-modal .sub{color:#b9c3d0}}'
+  ].join('\n');
+  function injectCss() {
+    if (document.getElementById('wg-css')) return;
+    var st = document.createElement('style'); st.id = 'wg-css'; st.textContent = CSS; document.head.appendChild(st);
+  }
+
+  /* ---------- shared pieces ---------- */
+  var ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14"/></svg>';
+  var ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function badge(name) {
+    return '<span class="wg-badge" role="img" aria-label="' + esc(s('badgeAria', { s: name })) + '">' + ICON_DL +
+      '<span><small>' + esc(s('soon')) + '</small><b dir="ltr">' + esc(name) + '</b></span></span>';
+  }
+  function badges() { return '<div class="wg-badges">' + badge('App Store') + badge('Google Play') + '</div>'; }
+  function lockHtml() {
+    return '<div class="wg-lock" role="group" aria-label="' + esc(s('lockT')) + '"><div class="wg-lock-h">' + ICON_LOCK + '<b dir="auto">' + esc(s('lockT')) + '</b></div>' +
+      '<p dir="auto">' + esc(s('lockD')) + '</p><ul>' +
+      ['lock1', 'lock2', 'lock3'].map(function (k) { return '<li><span class="wg-ic">' + ICON_LOCK + '</span><span dir="auto">' + esc(s(k)) + '</span><i class="wg-blur" aria-hidden="true"></i></li>'; }).join('') +
+      '</ul>' + badges() + '</div>';
+  }
+  function compareHtml(free) {
+    var rows = [1, 2, 3, 4, 5].map(function (i) {
+      return '<tr><th scope="row" dir="auto">' + esc(s('r' + i)) + '</th><td class="web" dir="auto">' + esc(s('w' + i, { n: free })) + '</td><td class="app" dir="auto">' + esc(s('a' + i)) + '</td></tr>';
+    }).join('');
+    return '<div class="w"><h2 dir="auto">' + esc(s('cmpH')) + '</h2><div class="wg-cmp-wrap"><table class="wg-cmp"><caption class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + esc(s('cmpCap')) + '</caption>' +
+      '<thead><tr><th scope="col">' + esc(s('cmpF')) + '</th><th scope="col">' + esc(s('cmpW')) + '</th><th scope="col">' + esc(s('cmpA')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div style="margin-top:16px">' + badges() + '</div></div>';
+  }
+
+  /* smart banner: phone browsers only, top level only (not inside the landing page's checker frame); informational, there is no store link yet */
+  function banner() {
+    var old = document.getElementById('wg-banner');
+    if (old) old.remove();
+    document.documentElement.classList.remove('wg-bn');
+    if (self !== top || !/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)) return;
+    try { if (sessionStorage.getItem('wgBn') === '1') return; } catch (e) {}
+    var b = document.createElement('div'); b.id = 'wg-banner'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', s('bnT'));
+    b.innerHTML = '<div class="tx"><b dir="auto">' + esc(s('bnT')) + '</b><span dir="auto">' + esc(s('bnS')) + '</span></div><button type="button" aria-label="' + esc(s('close')) + '">&times;</button>';
+    b.querySelector('button').onclick = function () {
+      try { sessionStorage.setItem('wgBn', '1'); } catch (e) {}
+      b.remove(); document.documentElement.classList.remove('wg-bn');
+    };
+    document.body.insertBefore(b, document.body.firstChild);
+    document.documentElement.style.setProperty('--wg-bn', b.offsetHeight + 'px');
+    document.documentElement.classList.add('wg-bn');
+  }
+
+  /* ---------- free-check counter: LocalStorage + cookie here, IP on the server ---------- */
+  var cfg = { free: 3, turnstile: '' }, cfgP = null;
+  function loadCfg() {
+    if (cfgP) return cfgP;
+    cfgP = fetch('/api/config', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && typeof j.free === 'number') { cfg.free = j.free; cfg.turnstile = String(j.turnstile || ''); }
+    }).catch(function () {});
+    return cfgP;
+  }
+  var today = function () { return new Date().toISOString().slice(0, 10); };   /* UTC day, the same boundary the server uses */
+  function lsGet() { try { return JSON.parse(localStorage.getItem('yaqiz.free') || 'null'); } catch (e) { return null; } }
+  function lsSet(v) { try { localStorage.setItem('yaqiz.free', JSON.stringify(v)); } catch (e) {} }
+  function ckGet() { var m = document.cookie.match(/(?:^|; )yq_free=([^;]*)/); if (!m) return null; var p = decodeURIComponent(m[1]).split(':'); return { d: p[0], n: +p[1] || 0 }; }
+  function ckSet(d, n) { try { document.cookie = 'yq_free=' + encodeURIComponent(d + ':' + n) + '; Max-Age=172800; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {} }
+  function used() {
+    var d = today(), a = lsGet(), b = ckGet(), n = 0;
+    if (a && a.d === d) n = Math.max(n, +a.n || 0);
+    if (b && b.d === d) n = Math.max(n, b.n);
+    return n;
+  }
+  function setUsed(n) { var d = today(); lsSet({ d: d, n: n }); ckSet(d, n); }
+  function left() { return Math.max(0, cfg.free - used()); }
+
+  /* ---------- Cloudflare Turnstile (only when the server publishes a site key) ---------- */
+  var tsApi = null, tsWid = null, tsOk = null, tsNo = null;
+  function loadTs() {
+    if (tsApi) return tsApi;
+    tsApi = new Promise(function (ok, no) {
+      if (window.turnstile) return ok(window.turnstile);
+      var el = document.createElement('script');
+      el.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; el.async = true;
+      el.onload = function () { window.turnstile ? ok(window.turnstile) : no(new Error('ts')); };
+      el.onerror = function () { tsApi = null; no(new Error('ts')); };
+      document.head.appendChild(el);
+    });
+    return tsApi;
+  }
+  function tsToken() {
+    return loadTs().then(function (ts) {
+      return new Promise(function (ok, no) {
+        var box = document.getElementById('wg-ts');
+        if (!box) { box = document.createElement('div'); box.id = 'wg-ts'; document.body.appendChild(box); }
+        var done = false, tm = setTimeout(function () { fail(); }, 60000);
+        function fail() { if (done) return; done = true; clearTimeout(tm); no(new Error('ts')); }
+        tsOk = function (t) { if (done) return; done = true; clearTimeout(tm); ok(t); };
+        tsNo = fail;
+        try {
+          if (tsWid === null) {
+            tsWid = ts.render(box, { sitekey: cfg.turnstile, execution: 'execute', appearance: 'interaction-only',
+              callback: function (t) { tsOk && tsOk(t); }, 'error-callback': function () { tsNo && tsNo(); }, 'timeout-callback': function () { tsNo && tsNo(); } });
+          } else ts.reset(tsWid);
+          ts.execute(tsWid);
+        } catch (e) { fail(); }
+      });
+    });
+  }
+
+  /* ---------- pass: one free check = one short-lived signed pass from the server ---------- */
+  var pass = '', busy = false;
+  function getPass() {
+    return loadCfg().then(function () {
+      return cfg.turnstile ? tsToken().then(function (t) { return { turnstile: t }; }, function () { return null; }) : {};
+    }).then(function (body) {
+      if (!body) return { ok: false, reason: 'captcha' };
+      return fetch('/api/gate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.status === 429) return { ok: false, reason: 'limit' };
+          if (r.status === 403) return { ok: false, reason: 'captcha' };
+          if (!r.ok || !j.pass) return { ok: false, reason: 'error' };
+          return { ok: true, pass: j.pass, left: j.left };
+        });
+      }, function () { return { ok: false, reason: 'error' }; });
+    });
+  }
+  /* the page's own fetches to the check endpoints carry the pass */
+  function patchFetch() {
+    var raw = window.fetch.bind(window);
+    window.fetch = function (u, o) {
+      if (pass && typeof u === 'string' && /^\/api\/(domain|open|analyze)(\?|$)/.test(u)) {
+        o = Object.assign({}, o || {}); o.headers = Object.assign({}, o.headers || {}, { 'x-web-pass': pass });
+      }
+      return raw(u, o);
+    };
+  }
+
+  /* ---------- limit modal ---------- */
+  var lastFocus = null;
+  function showLimit() {
+    if (document.getElementById('wg-modal')) return;
+    lastFocus = document.activeElement;
+    var m = document.createElement('div'); m.id = 'wg-modal';
+    m.innerHTML = '<div class="pn" role="dialog" aria-modal="true" aria-labelledby="wg-mt" aria-describedby="wg-mp"><h2 id="wg-mt" dir="auto">' + esc(s('limT')) + '</h2>' +
+      '<p id="wg-mp" dir="auto">' + esc(s('limP')) + '</p>' + badges() + '<p class="sub" style="margin-top:12px" dir="auto">' + esc(s('limS')) + '</p>' +
+      '<div class="row"><button type="button" id="wg-mx">' + esc(s('ok')) + '</button></div></div>';
+    function close() { document.removeEventListener('keydown', key, true); m.remove(); try { lastFocus && lastFocus.focus(); } catch (e) {} }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') { e.preventDefault(); document.getElementById('wg-mx').focus(); } }
+    m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(m);
+    document.getElementById('wg-mx').onclick = close;
+    document.getElementById('wg-mx').focus();
+  }
+
+  function paintLeft() {
+    var p = document.getElementById('wgLeft'), n = left(), none = n <= 0;
+    if (p) { p.textContent = none ? s('leftNone', { m: cfg.free }) : s('left', { n: n, m: cfg.free }); p.classList.toggle('none', none); p.setAttribute('dir', 'auto'); }
+    ['msgGo', 'urlGo', 'payGo', 'numGo'].forEach(function (id) { var b = document.getElementById(id); if (b) { b.classList.toggle('wg-off', none); b.setAttribute('aria-disabled', none ? 'true' : 'false'); } });
+  }
+
+  /* wraps a check so it needs a free check first. Re-renders of an existing result (language change) and empty input pass straight through. */
+  function gated(hasInput, run) {
+    return function () {
+      var a = arguments, self = this;
+      if (a[0] === true || !hasInput()) return run.apply(self, a);
+      if (busy) return;
+      if (left() <= 0) { showLimit(); return; }
+      busy = true;
+      return getPass().then(function (g) {
+        busy = false;
+        if (!g.ok) {
+          if (g.reason === 'limit') { setUsed(Math.max(used(), cfg.free)); paintLeft(); showLimit(); return; }
+          if (g.reason === 'captcha') { if (window.toast) window.toast(s('capErr')); return; }
+          pass = ''; setUsed(used() + 1);   /* server unreachable: the on-device engine still answers, the server steps are skipped */
+        } else { pass = g.pass; setUsed(Math.max(used() + 1, cfg.free - g.left)); }
+        paintLeft();
+        return run.apply(self, a);
+      }, function () { busy = false; });
+    };
+  }
+  var val = function (id) { var e = document.getElementById(id); return !!(e && e.value.trim()); };
+
+  /* ---------- teaser: basic verdict only ---------- */
+  function teaser() {
+    var rb = document.querySelector('#res .rb');
+    if (!rb || rb.querySelector('.wg-lock')) return;
+    var loading = !!rb.querySelector('.r.load');
+    var slot = rb.querySelector('.aiSlot');
+    Array.prototype.forEach.call(rb.querySelectorAll('.sec-t,.hl,details.fold,.act > .row'), function (n) { n.remove(); });
+    var card = document.createElement('div'); card.innerHTML = lockHtml();
+    var lock = card.firstChild;
+    if (slot) slot.replaceWith(lock); else rb.appendChild(lock);
+    if (loading) { var b = document.createElement('p'); b.className = 'wg-busy'; b.setAttribute('role', 'status'); b.setAttribute('dir', 'auto'); b.textContent = s('busy'); rb.insertBefore(b, lock); }
+  }
+
+  function promo() {
+    var q = document.querySelector('#v-home .quick'), old = document.getElementById('wgPromo');
+    if (!q) return;
+    if (!old) { old = document.createElement('div'); old.id = 'wgPromo'; old.className = 'wg-promo'; q.parentNode.insertBefore(old, q.nextSibling); }
+    old.innerHTML = '<h3 dir="auto">' + esc(s('promoT')) + '</h3><p dir="auto">' + esc(s('promoD')) + '</p>' + badges();
+  }
+
+  function refresh() { try { paintLeft(); promo(); banner(); } catch (e) {} }
+
+  /* ---------- page entry points ---------- */
+  function init() {
+    getLang = function () { return window.lang || document.documentElement.lang || 'en'; };
+    injectCss();
+    document.documentElement.classList.add('wg');
+    patchFetch();
+    loadCfg().then(paintLeft);
+
+    /* no history, no live feed, no screenshot/OCR, no installable web app: those belong to the iOS and Android apps */
+    try { window.store.set('hist', []); } catch (e) {}
+    window.saveHist = function () {};
+    window.loadWatch = function () { return Promise.resolve(); };
+    ['histList', 'ewList'].forEach(function (id) { var e = document.getElementById(id), c = e && e.closest('.card'); if (c) c.hidden = true; });
+    var ev = document.getElementById('evPdf'); if (ev) { var row = ev.parentNode, p1 = row.previousElementSibling, h3 = p1 && p1.previousElementSibling; [row, p1, h3].forEach(function (n) { if (n) n.hidden = true; }); }
+    var setMode = window.setMode; window.setMode = function (m) { return setMode.call(this, m === 'img' ? 'msg' : m); };
+
+    /* the AI's wording is app-only; its score still feeds the verdict */
+    window.aiHtml = function () { return ''; };
+    var payVerdict = window.payVerdict; window.payVerdict = function () { return String(payVerdict.apply(this, arguments)).replace(/<ul>[\s\S]*?<\/ul>/, ''); };
+    /* the report text keeps the verdict, the content and the contact channels; the analysis details stay in the app */
+    var fillReport = window.fillReport;
+    window.fillReport = function () {
+      var l = (typeof last !== 'undefined') ? last : null;
+      if (!l) return fillReport.apply(this, arguments);
+      var f = l.flags, r = l.res;
+      l.flags = f && f.length ? [s('lockT')] : []; l.res = null;
+      try { return fillReport.apply(this, arguments); } finally { l.flags = f; l.res = r; }
+    };
+    var render = window.render; window.render = function () { var r = render.apply(this, arguments); try { teaser(); } catch (e) {} return r; };
+
+    /* the free-check gate */
+    window.runMsg = gated(function () { return val('msgIn'); }, window.runMsg);
+    window.runUrl = gated(function () { return val('urlIn'); }, window.runUrl);
+    window.runPay = gated(function () { return val('payIn'); }, window.runPay);
+    var numCheck = gated(function () { return val('callNum'); }, window.numCheck);
+    window.numCheck = function () {
+      var r = numCheck.apply(this, arguments);
+      return Promise.resolve(r).then(function () {
+        var box = document.getElementById('numRes');
+        if (box) Array.prototype.slice.call(box.children).forEach(function (c, i, a) { if (c.tagName === 'DIV' && i < a.length - 1) c.remove(); });
+      });
+    };
+    document.getElementById('payGo').onclick = function () { window.runPay(); };
+    document.getElementById('numGo').onclick = function () { window.numCheck(); };
+
+    /* the left-over counter sits at the top of the check card */
+    var card = document.querySelector('#v-scan .card');
+    if (card && !document.getElementById('wgLeft')) { var p = document.createElement('p'); p.id = 'wgLeft'; p.className = 'wg-left'; p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite'); card.insertBefore(p, card.firstChild); }
+
+    var applyLang = window.applyLang; window.applyLang = function () { var r = applyLang.apply(this, arguments); refresh(); return r; };
+    refresh();
+  }
+
+  /* landing page: hero badges, comparison table, phone banner */
+  function landing(opts) {
+    getLang = opts.lang; injectCss();
+    function paint() {
+      var h = document.getElementById('wgHero');
+      if (h) h.innerHTML = '<p dir="auto">' + esc(s('heroD')) + '</p>' + badges();
+      var c = document.getElementById('compare');
+      if (c) c.innerHTML = compareHtml(cfg.free);
+      banner();
+    }
+    loadCfg().then(paint);
+    paint();
+    return paint;
+  }
+
+  window.WebGate = { init: init, landing: landing, refresh: refresh };
+})();
