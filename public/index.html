@@ -1126,8 +1126,8 @@ $('#chatAv').innerHTML=AVATAR;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS='speechSynthesis' in window;
 const SRL={ar:'ar-AE',en:'en-US',ur:'ur-PK',hi:'hi-IN',tl:'fil-PH',fa:'fa-IR',am:'am-ET',lg:'en-UG'};
 let rec=null,listening=false,spkOn=store.get('speak',true)!==false;
-let ttsId=0,ttsKeep=[],ttsUnlocked=false,ttsSrv=false;   /* server voice = free tiers only (Azure F0, then Google); the device's own male voice is the last resort */
-/* server voice (Azure free tier: Emirati ar-AE Hamdan, then Google; both male): one <audio> element, unlocked inside the user's tap so iPhone plays the reply that arrives later */
+let ttsId=0,ttsKeep=[],ttsUnlocked=false,ttsSrv=false;   /* server voice = Google free tier only; the device's own male voice is the last resort */
+/* server voice (Google WaveNet, male): one <audio> element, unlocked inside the user's tap so iPhone plays the reply that arrives later */
 const ttsAudio=new Audio(),TTS_SIL='data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
 function stopSpeak(){ttsId++;try{ttsAudio.pause()}catch(e){}try{if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}ttsKeep=[];const a=document.getElementById('chatAv');if(a)a.classList.remove('talk')}
 /* iPhone/Safari and Chrome only allow speech that starts from a tap: a silent utterance inside the tap unlocks the reply that arrives later */
