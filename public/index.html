@@ -7,10 +7,7 @@
 <title>يقِظ YAQIZ – AI Scam Shield | درعك الذكي ضد الاحتيال</title>
 <meta name="description" content="YAQIZ checks suspicious messages, links and calls before you fall for a scam. يقِظ يساعدك على كشف رسائل الاحتيال وروابطه ومكالماته قبل أن تقع ضحيته.">
 <meta name="theme-color" content="#0F1D2B">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="YAQIZ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -587,6 +584,7 @@ footer .dev b{color:var(--brand)}
 <script src="/registry.js"></script>
 <script src="/i18n-x.js"></script>
 <script src="/engine.js"></script>
+<script src="/webgate.js"></script>
 <script>
 /* ===== i18n ===== */
 const D={
@@ -1114,7 +1112,7 @@ function enableAi(){
 }
 (async()=>{
  const inArtifact=/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)||location.protocol==='blob:'||location.origin==='null';
- if(!inArtifact){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();srv=true;if(j.ai){ai={kind:'server',images:true};enableAi()}if(j.tts){ttsSrv=true;$('#chatSpk').classList.remove('hidden')}if(j.chat){chatOn=true;$('#askTop').classList.remove('hidden');$('#moreChat').classList.remove('hidden');drawNav()}}catch(e){}}
+ if(!inArtifact){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();srv=true;if(j.ai){ai={kind:'server',images:true};enableAi()}if(j.chat){chatOn=true;$('#askTop').classList.remove('hidden');$('#moreChat').classList.remove('hidden');drawNav()}}catch(e){}}
  if(!ai){try{if(window.claude&&claude.use){sample=await claude.use('sample');if(sample){let im=false;try{im=!!(await sample.limits()).images}catch(e){}ai={kind:'sample',images:im};enableAi()}}}catch(e){}}
  imgNote();
 })();
@@ -1128,43 +1126,22 @@ $('#chatAv').innerHTML=AVATAR;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS='speechSynthesis' in window;
 const SRL={ar:'ar-AE',en:'en-US',ur:'ur-PK',hi:'hi-IN',tl:'fil-PH',fa:'fa-IR',am:'am-ET',lg:'en-UG'};
 let rec=null,listening=false,spkOn=store.get('speak',true)!==false;
-let ttsId=0,ttsKeep=[],ttsUnlocked=false,ttsSrv=false;
-/* server voice (Azure neural; Arabic = Emirati ar-AE Hamdan): one <audio> element, unlocked inside the user's tap so iPhone plays the reply that arrives later */
-const ttsAudio=new Audio(),TTS_SIL='data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
-function stopSpeak(){ttsId++;try{ttsAudio.pause()}catch(e){}try{if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}ttsKeep=[];const a=document.getElementById('chatAv');if(a)a.classList.remove('talk')}
+let ttsId=0,ttsKeep=[],ttsUnlocked=false;   /* the web speaks with the device's own free voices only (no paid voice service) */
+function stopSpeak(){ttsId++;try{if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}ttsKeep=[];const a=document.getElementById('chatAv');if(a)a.classList.remove('talk')}
 /* iPhone/Safari and Chrome only allow speech that starts from a tap: a silent utterance inside the tap unlocks the reply that arrives later */
-function ttsUnlock(){if(!spkOn||ttsUnlocked)return;ttsUnlocked=true;try{if(ttsSrv){ttsAudio.src=TTS_SIL;ttsAudio.play().catch(()=>{})}if(TTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function ttsUnlock(){if(!spkOn||ttsUnlocked)return;ttsUnlocked=true;try{if(TTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 function voicesReady(){return new Promise(r=>{try{if(speechSynthesis.getVoices().length)return r();const f=()=>{speechSynthesis.removeEventListener('voiceschanged',f);r()};speechSynthesis.addEventListener('voiceschanged',f);setTimeout(r,1500)}catch(e){r()}})}
-/* best voice for a language: natural/online voices first (they speak at a normal pace); for Arabic an Emirati (ar-AE) male voice first, e.g. Microsoft Hamdan */
+/* free device voices only. Always a MALE voice when the device has one (Arabic: Emirati ar-AE first, e.g. Microsoft Hamdan; then Naayf, Hamed, Majed, Maged, Shakir); natural/online voices before robotic ones */
+const VOICE_MALE=/hamdan|hamed|naayf|majed|maged|shakir|tarik|taim|male|rishi|ravi|hemant|madhur|asad|daniel|ryan|guy|david|mark|george|james|oliver|arthur|alex|fred|thomas|aaron|ahmed|jorge|antoine/i;
+const VOICE_FEMALE=/female|fatima|hoda|salma|laila|zariyah|zira|hazel|susan|libby|sonia|samantha|victoria|karen|moira|tessa|serena|kalpana|swara|heera|uzma|ananya|blessica|rosa|joana|zhiyu|siri/i;
 function voiceFor(l){const vs=speechSynthesis.getVoices(),L=l.toLowerCase(),p=L.slice(0,2),nl=v=>v.lang.toLowerCase().replace('_','-');
  const m=vs.filter(v=>nl(v).startsWith(p));if(!m.length)return null;
- const sc=v=>(p==='ar'&&nl(v)==='ar-ae'?40:0)+(p==='ar'&&/hamdan/i.test(v.name)?20:0)+(nl(v)===L?10:0)+(/natural|neural|online|google/i.test(v.name)?8:0)+(/female|fatima|hoda|zira|sonia|libby|hazel|susan/i.test(v.name)?0:2);
+ const sc=v=>(VOICE_MALE.test(v.name)?60:0)-(VOICE_FEMALE.test(v.name)?60:0)+(p==='ar'&&nl(v)==='ar-ae'?20:0)+(p==='ar'&&/hamdan/i.test(v.name)?10:0)+(nl(v)===L?5:0)+(/natural|neural|online|google/i.test(v.name)?8:0);
  return m.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 function speakLang(x){if(/[\u0600-\u06FF]/.test(x))return lang==='ur'?'ur-PK':lang==='fa'?'fa-IR':'ar-AE';if(/[\u0900-\u097F]/.test(x))return 'hi-IN';if(/[\u1200-\u137F]/.test(x))return 'am-ET';return lang==='tl'?'fil-PH':'en-GB'}
-/* server voice, in two steps so the text and the sound can start together: ttsFetch (get the audio) then ttsPlay */
-async function ttsFetch(x){
- try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:x,lang})});
-  if(r.ok)return{b:await r.blob()};
-  if(r.status===503){try{const j=await r.clone().json();if(j.error==='voice_unavailable')return{na:true}}catch(e){}}
- }catch(e){}
- return null;
-}
-function ttsSplit(x){const s=(String(x).match(/[^.!?؟۔।።\n]+[.!?؟۔।።]*/g)||[x]).map(p=>p.trim()).filter(Boolean),o=[];let f=true;
- s.forEach(p=>{if(!o.length){o.push(p);return}const k=o.length-1;if(f&&o[0].length<40){o[0]+=' '+p;return}f=false;if(k>=1&&(o[k]+' '+p).length<=450)o[k]+=' '+p;else o.push(p)});
- return o.slice(0,4)}   /* a short first piece so the voice starts at once; the rest is prepared while it plays */
-function ttsPlayEnd(b,id){return new Promise((res,rej)=>{const a=ttsAudio,av=$('#chatAv');if(a._u)URL.revokeObjectURL(a._u);a._u=URL.createObjectURL(b);a.src=a._u;a.onplay=()=>av&&av.classList.add('talk');a.onended=()=>res();a.onerror=()=>rej(new Error('audio'));a.onpause=()=>{if(id!==ttsId)res()};a.play().catch(rej)})}
-async function ttsChain(ps,id,x){
- for(let i=0;i<ps.length;i++){
-  const R=await ps[i];if(id!==ttsId)return;
-  if(R&&R.b){try{await ttsPlayEnd(R.b,id)}catch(e){if(i===0&&id===ttsId)speakBrowser(x);break}}
-  else{if(i===0){if(R&&R.na)toast(T('الصوت غير متاح الآن، حاول بعد قليل.','The voice is not available right now. Try again shortly.'));else speakBrowser(x)}break}
- }
- if(id===ttsId){const av=$('#chatAv');if(av)av.classList.remove('talk')}
-}
 async function speakTxt(x,force){
  if(!(spkOn||force)||!x)return;
- if(ttsSrv){stopSpeak();const id=ttsId;ttsChain(ttsSplit(x).map(ttsFetch),id,x);return}   /* server voice; Luganda and errors fall back to the browser voice inside ttsChain */
- speakBrowser(x);
+  speakBrowser(x);
 }
 async function speakBrowser(x){
  if(!TTS)return;
@@ -1173,7 +1150,7 @@ async function speakBrowser(x){
  /* short chunks: Chrome stops long utterances after about 15 seconds */
  const parts=[];(x.match(/[^.!?؟۔।።\n]+[.!?؟۔।።]*/g)||[x]).forEach(p=>{p=p.trim();if(!p)return;const k=parts.length-1;if(k>=0&&(parts[k]+' '+p).length<=260)parts[k]+=' '+p;else parts.push(p)});
  const av=$('#chatAv');
- parts.forEach((p,n)=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:l;if(v)u.voice=v;u.rate=v&&/natural|neural|online|google/i.test(v.name)?1.05:1.2;if(n===0)u.onstart=()=>av.classList.add('talk');if(n===parts.length-1)u.onend=u.onerror=()=>av.classList.remove('talk');ttsKeep.push(u);speechSynthesis.speak(u)});
+ parts.forEach((p,n)=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:l;if(v)u.voice=v;u.rate=v&&/natural|neural|online|google/i.test(v.name)?1.05:1.2;if(!(v&&VOICE_MALE.test(v.name)))u.pitch=.8;   /* a voice of unknown gender is lowered to sound male */if(n===0)u.onstart=()=>av.classList.add('talk');if(n===parts.length-1)u.onend=u.onerror=()=>av.classList.remove('talk');ttsKeep.push(u);speechSynthesis.speak(u)});
  try{speechSynthesis.resume()}catch(e){}
 }
 function micPaint(){const b=$('#chatMic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',listening);$('#chatIn').placeholder=t(listening?'micListen':'chatPh')}
@@ -1192,7 +1169,7 @@ const ltr=s=>esc(s).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\+?\
 function chatDraw(){
  const box=$('#chatMsgs');if(!box)return;
  const ho=()=>`<div class="ho"><b>${esc(t('hoH'))}</b><div class="hr"><a href="tel:8002626" dir="ltr">800 2626</a><a href="sms:2828" dir="ltr">SMS 2828</a><a href="mailto:aman@adpolice.gov.ae" dir="ltr">aman@adpolice.gov.ae</a><a class="em" href="tel:999">${esc(t('hoEm'))}</a></div></div>`;
- const bot=(x,h,n)=>`<div class="mr"><span class="av">${AVATAR}</span><div class="m b" dir="auto">${ltr(x)}${h?ho():''}</div>${(TTS||ttsSrv)&&n!=null?`<button type="button" class="say" data-say="${n}" title="${esc(t('sayTitle'))}" aria-label="${esc(t('sayTitle'))}"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>`:''}</div>`;
+ const bot=(x,h,n)=>`<div class="mr"><span class="av">${AVATAR}</span><div class="m b" dir="auto">${ltr(x)}${h?ho():''}</div>${TTS&&n!=null?`<button type="button" class="say" data-say="${n}" title="${esc(t('sayTitle'))}" aria-label="${esc(t('sayTitle'))}"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>`:''}</div>`;
  box.innerHTML=bot(t('chatHello'))+chatMsgs.map((m,n)=>m.r==='user'?`<div class="m u" dir="auto">${esc(m.c)}</div>`:bot(m.c,m.h,m.ok?n:null)).join('')+(chatBusy?bot(t('chatWait')):'');
  box.scrollTop=box.scrollHeight;
  const qs=['chatQ1','chatQ4','chatQ5','chatQ2'].concat(last?['chatQ3']:[]);
@@ -1202,7 +1179,7 @@ function chatDraw(){
 async function chatAsk(x){
  x=String(x||'').trim().slice(0,1000);if(!x||chatBusy)return;
  chatMsgs.push({r:'user',c:x});chatBusy=true;$('#chatIn').value='';chatDraw();
- let out,ho=false,pre=null,pid=0;
+ let out,ho=false;
  try{
   const body={lang,messages:chatMsgs.filter(m=>m.r==='user'||m.ok!==false).slice(-10).map(m=>({role:m.r,content:m.c}))};   /* failed replies are never sent back as the assistant's words */
   if(last)body.ctx={score:last.score,verdict:last.lvl,type:last.kind,flags:(last.flags||[]).slice(0,5)};
@@ -1210,15 +1187,10 @@ async function chatAsk(x){
   const j=await r.json().catch(()=>({}));
   out=r.ok&&j.reply?j.reply:t(r.status===429?'chatLimit':'chatErr');ho=!!(r.ok&&j.handover);
   if(r.ok&&j.reply){
-   if(spkOn&&ttsSrv){stopSpeak();pid=ttsId;const ps=ttsSplit(j.reply).map(ttsFetch);const R0=await Promise.race([ps[0],new Promise(z=>setTimeout(()=>z('slow'),6000))]);pre={ps,R0}}   /* text and voice start together: the reply is shown when its audio is ready */
-   else setTimeout(()=>speakTxt(j.reply),0);
+   setTimeout(()=>speakTxt(j.reply),0);
   }
  }catch(e){out=t('chatErr')}
  chatMsgs.push({r:'assistant',c:out,h:ho,ok:out!==t('chatErr')&&out!==t('chatLimit')});chatBusy=false;chatDraw();
- if(pre&&pid===ttsId){
-  if(pre.R0==='slow')speakTxt(out);   /* the first piece of audio was slow: the old path, text already shown */
-  else ttsChain(pre.ps,pid,out);
- }
 }
 $('#chatSend').onclick=()=>{stopSpeak();ttsUnlock();chatAsk($('#chatIn').value)};
 $('#chatMsgs').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){const m=chatMsgs[+b.dataset.say];if(m){ttsUnlocked=false;ttsUnlock();speakTxt(m.c,true)}}});
@@ -1264,15 +1236,12 @@ const DEMO_Q='يقِظ، فحصت هالرسالة وطلعت احتيال مر�
 async function demoAsk(){
  setLang('ar');go('scan','msg');$('#msgIn').value=DEMO_SMS;runMsg();
  const t0=Date.now();   /* wait until the unified check has finished (link opened, AI merged), at most 14 s */
- while(Date.now()-t0<14000){await new Promise(z=>setTimeout(z,400));const r=$('#res');if(Date.now()-t0>1500&&r.classList.contains('show')&&!r.querySelector('.ev .r.load'))break}
+ while(Date.now()-t0<14000){await new Promise(z=>setTimeout(z,400));const r=$('#res');if(Date.now()-t0>1500&&r.classList.contains('show')&&!r.querySelector('.ev .r.load,.wg-busy'))break}
  if(!chatOn||!last)return;
- /* get ready before the tap: Yaqiz's reply and its voice are fetched now, so the tap starts the speech almost at once */
- let pre=null;
- if(ttsSrv){pre=(async()=>{try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,messages:[{role:'user',content:DEMO_Q}],ctx:{score:last.score,verdict:last.lvl,type:last.kind,flags:(last.flags||[]).slice(0,5)}})});const j=await r.json();if(!r.ok||!j.reply)return null;const ps=ttsSplit(j.reply).map(ttsFetch);await Promise.race([ps[0],new Promise(z=>setTimeout(z,8000))]);return{j,ps}}catch(e){return null}})()}
  const bar=document.createElement('div');bar.id='demoBar';
  bar.style.cssText='position:fixed;inset-inline:0;bottom:0;z-index:90;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(11,21,48,.94);display:flex;justify-content:center';
  bar.innerHTML='<button type="button" style="font:inherit;font-size:20px;font-weight:700;padding:16px 26px;border:0;border-radius:14px;background:#0f8a5f;color:#fff;cursor:pointer;max-width:560px;width:100%;line-height:1.5" dir="auto">🔊 اضغط ليعلّق يقِظ على النتيجة<br><span style="font-size:14px;font-weight:400;opacity:.85">Tap: Yaqiz comments on the result in Emirati Arabic</span></button>';
- bar.firstChild.onclick=async()=>{bar.remove();spkOn=true;store.set('speak',true);ttsUnlocked=false;ttsUnlock();go('chat');const P=pre?await pre:null;if(P&&!chatBusy){chatMsgs.push({r:'user',c:DEMO_Q});chatMsgs.push({r:'assistant',c:P.j.reply,h:!!P.j.handover,ok:true});chatDraw();stopSpeak();ttsChain(P.ps,ttsId,P.j.reply)}else chatAsk(DEMO_Q)};
+ bar.firstChild.onclick=()=>{bar.remove();spkOn=true;store.set('speak',true);ttsUnlocked=false;ttsUnlock();go('chat');chatAsk(DEMO_Q)};
  document.body.appendChild(bar);
 }
 /* ===== share target (Android) ===== */
@@ -1298,8 +1267,10 @@ $('#installX').onclick=()=>{$('#installBar').classList.remove('show');store.set(
 $('#iosClose').onclick=()=>$('#iosSheet').classList.remove('show');
 $('#iosSheet').onclick=e=>{if(e.target.id==='iosSheet')$('#iosSheet').classList.remove('show')};
 if(standalone)$('#moreInstall').classList.add('hidden');
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+/* the website is not an installable app: the old offline worker removes itself (sw.js) */
+if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}}
 
+WebGate.init();   /* free-check gate, basic-verdict teaser, no app-like features (webgate.js) */
 applyLang();
 shareIn();
 </script>

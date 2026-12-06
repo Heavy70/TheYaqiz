@@ -16,6 +16,10 @@ const GSB_KEY = (process.env.GSB_API_KEY || '').trim();           // optional: G
 const WR_KEY = (process.env.WEBRISK_API_KEY || '').trim();        // optional: Google Web Risk key (free up to 100k lookups/month)
 const UH_KEY = (process.env.URLHAUS_AUTH_KEY || '').trim();         // optional: free abuse.ch Auth-Key for URLhaus (required by abuse.ch since 2025)
 const WR_MONTH_CAP = +(process.env.YAQIZ_WR_MONTH_CAP || 90000);   // hard stop below the free tier so it can never bill
+const GATE = require('./gate.js');
+const WEB_FREE = Math.min(10, Math.max(1, +(process.env.WEB_FREE_PER_DAY || 3)));      /* free web checks per visitor (IP) per day */
+const WEB_GATE = GATE.createGate({ free: WEB_FREE, secret: (process.env.WEB_PASS_SECRET || '').trim() });  /* WEB_PASS_SECRET signs web passes only: it is unrelated to the mobile app's keys (those live on yaqiz-api) */
+const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim(), TURNSTILE_SITEKEY = (process.env.TURNSTILE_SITEKEY || '').trim();  /* Cloudflare Turnstile; both unset = captcha off */
 
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8',
   '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8' };
@@ -30,7 +34,7 @@ const SEC = {
   'Cross-Origin-Resource-Policy':'same-origin',
   'X-Permitted-Cross-Domain-Policies':'none',
   'X-Robots-Tag':'noai, noimageai',
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 };
 
 const RULES_AR = `قواعد الحكم (التزم بها بدقة):
@@ -267,14 +271,12 @@ async function analyze(req, res){
   const ip = clientIp(req);
   if (!allow(ip)) return json(res, 429, { error:'limit' });
   let b;
-  try { b = JSON.parse(await readBody(req, 6*1024*1024)); } catch(e){ return json(res, 400, { error:'bad_request' }); }
+  /* text only: the web has no screenshot/OCR check (that is the app's job), so the body stays small */
+  try { b = JSON.parse(await readBody(req, 64*1024)); } catch(e){ return json(res, 400, { error:'bad_request' }); }
   if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, { error:'bad_request' });
+  if (b.image) return json(res, 403, { error:'app_only' });
   const text = String(b.text || '').slice(0, 6000);
   const content = [];
-  if (b.image){
-    const mt = ['image/jpeg','image/png','image/webp','image/gif'].includes(b.mediaType) ? b.mediaType : 'image/jpeg';
-    content.push({ type:'image', source:{ type:'base64', media_type:mt, data:String(b.image) } });
-  }
   const facts = await factsFor(text, b.lang);
   content.push({ type:'text', text:(b.lang === 'en' ? 'Content to analyse:\n<<<\n' : 'المحتوى المطلوب تحليله:\n<<<\n') + (text || '(لا نص)') + '\n>>>' + facts });
   const OUTL = { ur:'Urdu', hi:'Hindi', tl:'Filipino (Tagalog)', fa:'Persian (Farsi)', am:'Amharic', lg:'Luganda (Ganda, the main local language of Uganda)' }[b.out];
@@ -723,82 +725,7 @@ const CHAT_FALLBACK = {
   ar: 'ما قدرت أجاوب على هالسؤال الحين. إذا عندك مسج أو رابط أو رقم تشك فيه، افحصه من تبويب Check. وإذا تبا تبلّغ، كلّم أمان على 800 2626 أو أرسل مسج على 2828، وفي الخطر اتصل على 999.',
   en: 'I couldn’t answer that just now. If you have a suspicious message, link or number, check it in the Check tab. To report, contact Aman on 800 2626 or SMS 2828, and call 999 in an emergency.' };
 
-// ---- /api/tts: one natural voice on every device (Azure Speech neural voices; Arabic = Emirati ar-AE Hamdan). Nothing stored. ----
-const TTS_KEY = (process.env.AZURE_SPEECH_KEY || '').trim(), TTS_REGION = (process.env.AZURE_SPEECH_REGION || 'uaenorth').trim();
-const TTS_PER_IP_DAY = +(process.env.YAQIZ_TTS_PER_IP_DAY || 200), TTS_CHARS_DAY = +(process.env.YAQIZ_TTS_CHARS_DAY || 15000);   /* about 450k characters a month: inside the free tier (500k) */
-const TTS_VOICES = { ar:['ar-AE','ar-AE-HamdanNeural'], en:['en-GB','en-GB-RyanNeural'], ur:['ur-PK','ur-PK-AsadNeural'], hi:['hi-IN','hi-IN-MadhurNeural'], tl:['fil-PH','fil-PH-AngeloNeural'], fa:['fa-IR','fa-IR-FaridNeural'], am:['am-ET','am-ET-AmehaNeural'] };
-/* Arabic in a real Emirati voice through ElevenLabs when its key and voice id are set; Azure stays the automatic fallback */
-const EL_KEY = (process.env.ELEVENLABS_API_KEY || '').trim(), EL_VOICE_AR = (process.env.ELEVEN_VOICE_AR || '').trim(), EL_MODEL = (process.env.ELEVEN_MODEL_LIVE || 'eleven_flash_v2_5').trim();   /* fast model: a short sentence is ready in well under a second (eleven_v4 took about 11 s for a reply) */
-const EL_CHARS_DAY = +(process.env.YAQIZ_EL_CHARS_DAY || 12000);   /* safety ceiling only; the real limit is the plan's remaining credits (elCredits) */
-const EL_RESERVE = +(process.env.YAQIZ_EL_RESERVE || 1500);          /* credits always kept back */
-let elSub = { t: 0, left: null };
-/* real remaining credits of the ElevenLabs plan (cached 2 min). null = unknown (key without permission or network error): then only the safety ceiling applies */
-async function elCredits(){
-  if (Date.now() - elSub.t < 120000) return elSub.left;
-  elSub.t = Date.now();
-  try {
-    const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers:{ 'xi-api-key': EL_KEY }, signal: AbortSignal.timeout(2500) });
-    if (r.ok){ const j = await r.json(); if (typeof j.character_limit === 'number' && typeof j.character_count === 'number') elSub.left = j.character_limit - j.character_count; }
-  } catch(e){}
-  return elSub.left;
-}
-/* identical text is never paid for twice (repeat taps on the speaker button, the same quick-question answer): small in-memory cache */
-const elCache = new Map();
-const elKeyOf = t => require('crypto').createHash('sha1').update(EL_VOICE_AR + '|' + EL_MODEL + '|' + t).digest('hex');
-let elDay = '', elChars = 0;
-function allowEl(n){ const d = new Date().toISOString().slice(0,10); if (d !== elDay){ elDay = d; elChars = 0; } if (elChars + n > EL_CHARS_DAY) return false; elChars += n; return true; }
-async function elevenTts(text){
-  if (!EL_KEY || !EL_VOICE_AR) return null;
-  const ck = elKeyOf(text), hit = elCache.get(ck);
-  if (hit && Date.now() - hit.t < 6 * 3600e3) return hit.v;
-  const left = await elCredits();
-  if (left !== null && left - text.length < EL_RESERVE){ console.error('tts eleven: plan credits low', left); return null; }
-  if (!allowEl(text.length)){ console.error('tts eleven: daily ceiling reached', elChars); return null; }
-  try {
-    const call = () => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(EL_VOICE_AR)}?output_format=mp3_44100_64`, { method:'POST', headers:{ 'xi-api-key':EL_KEY, 'Content-Type':'application/json', 'Accept':'audio/mpeg' }, body: JSON.stringify({ text, model_id: EL_MODEL }) });
-    let r = await call();
-    if (r.status === 429){ await new Promise(z => setTimeout(z, 1500)); r = await call(); }   /* busy or too many requests at once: one retry */
-    if (!r.ok){ let d = ''; try { const j = await r.json(); d = JSON.stringify(j.detail || j).slice(0, 300); } catch(e){} console.error('tts eleven upstream', r.status, d); return null; }
-    const out = Buffer.from(await r.arrayBuffer());
-    elCache.set(ck, { t: Date.now(), v: out }); if (elCache.size > 40) elCache.delete(elCache.keys().next().value);
-    if (elSub.left !== null) elSub.left -= text.length;
-    return out;
-  } catch(e){ console.error('tts eleven', e.message); return null; }
-}
-function ttsLang(text, ui){
-  if (/[ሀ-፿]/.test(text)) return 'am';
-  if (/[ऀ-ॿ]/.test(text)) return 'hi';
-  if (/[؀-ۿ]/.test(text)) return ui === 'ur' || ui === 'fa' ? ui : 'ar';
-  return ui === 'tl' ? 'tl' : ui === 'lg' ? null : 'en';   /* no Luganda neural voice: the browser voice is used */
-}
-function xmlEsc(x){ return x.replace(/[<>&'"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', "'":'&apos;', '"':'&quot;' }[c])); }
-let ttDay = new Date().toISOString().slice(0,10), ttIp = new Map(), ttChars = 0;
-function allowTts(ip, n){
-  const d = new Date().toISOString().slice(0,10);
-  if (d !== ttDay){ ttDay = d; ttIp = new Map(); ttChars = 0; }
-  const k = ttIp.get(ip) || 0;
-  if (k >= TTS_PER_IP_DAY || ttChars + n > TTS_CHARS_DAY) return false;
-  ttIp.set(ip, k + 1); ttChars += n; return true;
-}
-async function ttsApi(req, res){
-  if (!TTS_KEY && !(EL_KEY && EL_VOICE_AR)) return json(res, 503, { error:'tts_off' });
-  let b; try { b = JSON.parse(await readBody(req, 16 * 1024)); } catch(e){ return json(res, 400, { error:'bad_request' }); }
-  const text = typeof b.text === 'string' ? maskNums(b.text.trim()).slice(0, 2500) : '';
-  if (!text) return json(res, 400, { error:'bad_request' });
-  const l = ttsLang(text, CHAT_LANGS[b.lang] ? b.lang : 'en');
-  if (!l) return json(res, 404, { error:'no_voice' });
-  if (!allowTts(clientIp(req), text.length)) return json(res, 429, { error:'limit' });
-  if (l === 'ar'){ const el = await elevenTts(text) || await elevenTts(text); if (el) return send(res, 200, el, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'elevenlabs' }); console.error('tts: ElevenLabs unavailable for Arabic'); if (EL_KEY && EL_VOICE_AR) return json(res, 503, { error:'voice_unavailable' }); }   /* Arabic is ElevenLabs only: never another voice */
-  if (!TTS_KEY) return json(res, 503, { error:'tts_off' });
-  const [xl, voice] = TTS_VOICES[l];
-  const ssml = `<speak version="1.0" xml:lang="${xl}"><voice name="${voice}"><prosody rate="+0%">${xmlEsc(text)}</prosody></voice></speak>`;
-  try {
-    const r = await fetch(`https://${TTS_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, { method:'POST', headers:{ 'Ocp-Apim-Subscription-Key':TTS_KEY, 'Content-Type':'application/ssml+xml', 'X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3', 'User-Agent':'YAQIZ' }, body: ssml });
-    if (!r.ok){ console.error('tts upstream', r.status); return json(res, 502, { error:'tts_error' }); }
-    const buf = Buffer.from(await r.arrayBuffer());
-    return send(res, 200, buf, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'azure' });
-  } catch(e){ console.error('tts', e.message); return json(res, 502, { error:'tts_error' }); }
-}
+// ---- voice: the web speaks with the visitor's own device voices (free). This server has no paid text-to-speech. ----
 
 function serveStatic(req, res){
   let p;
@@ -851,12 +778,29 @@ function pageOk(ip){
   const n = (pg.get(ip) || 0) + 1; pg.set(ip, n);
   return n <= 150;
 }
+async function gateApi(req, res){
+  if (req.method !== 'POST') return json(res, 405, { error:'method' });
+  let b = {};
+  try { b = JSON.parse((await readBody(req, 4096)) || '{}'); } catch(e){ return json(res, 400, { error:'bad_request' }); }
+  const ip = clientIp(req);
+  if (WEB_GATE.left(ip) <= 0) return json(res, 429, { error:'free_limit', left:0 });
+  if (!(await GATE.verifyTurnstile(TURNSTILE_SECRET, String(b.turnstile || ''), ip))) return json(res, 403, { error:'captcha' });
+  const g = WEB_GATE.issue(ip);
+  if (!g) return json(res, 429, { error:'free_limit', left:0 });
+  json(res, 200, { pass:g.pass, left:g.left });
+}
 function route(req, res){
   const url = req.url.split('?')[0];
   if (!pageOk(clientIp(req))) return send(res, 429, 'Too many requests', {'Retry-After':'60'});
   if (url.startsWith('/api/') && url !== '/api/health' && !apiAllowed(req)) return json(res, 403, { error:'forbidden' });
   if (url.startsWith('/api/') && !burstOk(clientIp(req))) return json(res, 429, { error:'limit' });
-  if (url === '/api/health') return json(res, 200, { ok:true, ai: !!KEY, chat: !!CHAT_KEY, tts: !!(TTS_KEY || (EL_KEY && EL_VOICE_AR)) });
+  if (url === '/api/config' && req.method === 'GET') return json(res, 200, { free: WEB_FREE, turnstile: TURNSTILE_SITEKEY });
+  if (url === '/api/gate') return gateApi(req, res).catch(e => { console.error('gate', e && e.message); json(res, 500, { error:'server' }); });
+  /* app-only: page screenshots and the live scam-campaign feed are not offered on the web */
+  if (url === '/api/shot' || url === '/api/watch') return json(res, 403, { error:'app_only' });
+  /* the check pipeline needs a pass from /api/gate (one free check = one pass) */
+  if ((url === '/api/domain' || url === '/api/open' || url === '/api/analyze') && !WEB_GATE.check(req.headers['x-web-pass'], clientIp(req))) return json(res, 403, { error:'gate' });
+  if (url === '/api/health') return json(res, 200, { ok:true, ai: !!KEY, chat: !!CHAT_KEY, tts:false });
   if (url === '/api/domain' && req.method === 'GET') return domainApi(req, res).catch(() => json(res, 500, { error:'server' }));
   if (url === '/api/watch' && req.method === 'GET') return watchApi(req, res).catch(() => json(res, 500, { error:'server' }));
   if (url === '/api/open' && req.method === 'GET') return openApi(req, res).catch(() => json(res, 500, { error:'server' }));
@@ -865,10 +809,7 @@ function route(req, res){
     if (req.method !== 'POST') return json(res, 405, { error:'method' });
     return chatApi(req, res).catch(e => { console.error('chat', e && e.message); json(res, 500, { error:'server' }); });
   }
-  if (url === '/api/tts'){
-    if (req.method !== 'POST') return json(res, 405, { error:'method' });
-    return ttsApi(req, res).catch(e => { console.error('tts', e && e.message); json(res, 500, { error:'server' }); });
-  }
+  if (url === '/api/tts') return json(res, 410, { error:'tts_off' });
   if (url === '/api/analyze'){
     if (req.method !== 'POST') return json(res, 405, { error:'method' });
     return analyze(req, res).catch(e => { console.error('analyze', e && e.message); json(res, 500, { error:'server' }); });
@@ -876,4 +817,4 @@ function route(req, res){
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
   serveStatic(req, res);
 }
-if (typeof module !== 'undefined') module.exports = { cleanChat, maskNums, CHAT_SYS, ttsLang, xmlEsc, TTS_VOICES, refreshWatch, hostFacts, TEL_LINE };
+if (typeof module !== 'undefined') module.exports = { cleanChat, maskNums, CHAT_SYS, refreshWatch, hostFacts, TEL_LINE };

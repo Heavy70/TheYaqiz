@@ -110,8 +110,10 @@ Without any keys the app runs with the on-device engine, RDAP domain age, link o
 | Variable | Purpose |
 |---|---|
 | `ANTHROPIC_API_KEY` | Enables the Claude AI analysis |
-| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | Optional Azure Speech key and region (default `uaenorth`) for the assistant's spoken replies: one natural voice on every device, Arabic in the Emirati `ar-AE-HamdanNeural` voice, English in the British `en-GB-RyanNeural` voice, and native neural voices for Urdu, Hindi, Tagalog, Persian and Amharic, at a natural pace. Without it the browser's own voice is used |
-| `ELEVENLABS_API_KEY` / `ELEVEN_VOICE_AR` / `ELEVEN_MODEL` | Optional: Arabic spoken replies in a real Emirati-dialect voice from ElevenLabs (voice id from the Voice Library, model default `eleven_v4`, 3,000 characters/day cap); Azure Hamdan is the automatic fallback |
+| _(voice)_ | There is no paid text-to-speech: spoken replies use the visitor's own free device voices, a male voice whenever the device has one (Arabic: Emirati `ar-AE`, e.g. Microsoft Hamdan). `ELEVENLABS_*` and `AZURE_SPEECH_*` are no longer read. |
+| `WEB_FREE_PER_DAY` | Free checks per visitor per day on the website (default 3, 1 to 10). Counted per IP on the server and per browser (LocalStorage and a cookie) |
+| `WEB_PASS_SECRET` | Secret that signs the short-lived pass each free check receives (random per start if unset) |
+| `TURNSTILE_SITEKEY` / `TURNSTILE_SECRET` | Cloudflare Turnstile on the web check. Both set = bots are refused (fails closed); unset = captcha off |
 | `YAQIZ_CHAT_KEY` | Optional separate key for the "Ask Yaqiz" assistant (falls back to `ANTHROPIC_API_KEY`) |
 | `YAQIZ_CHAT_PER_IP_DAY` / `YAQIZ_CHAT_GLOBAL_DAY` | Daily assistant message limits (defaults 30 per IP, 1500 global) |
 | `YAQIZ_MODEL` | Claude model id (default `claude-haiku-5-5`) |
