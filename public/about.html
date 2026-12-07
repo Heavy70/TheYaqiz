@@ -95,6 +95,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <div class="cta"><a class="btn" href="#check" id="cta"></a></div><div class="wg-hero" id="wgHero"></div></div>
 <div class="phone"><div class="scr"><div id="pm" style="color:#4A5666"></div><div class="msg">Your parcel is held. Pay 5 AED: <span style="color:#A8232B">ecrime-ae.com/pay</span></div><div class="v" id="vb"></div><div id="pw" style="margin-top:8px;color:#4A5666"></div></div></div></div></div>
 <div class="stats"><div class="w"><div><div class="c"><b>193</b><span id="s1"></span></div><div class="c"><b>1952</b><span id="s2"></span></div><div class="c"><b>1487</b><span id="s3"></span></div></div></div></div>
+<style>#vid h2::after,#vid h2::before{display:none}</style><section id="vid" class="alt"><div class="w" style="text-align:center"><h2 id="vh"></h2><video id="pv" controls playsinline preload="none" poster="/promo-poster.jpg" src="/promo.mp4" style="width:100%;max-width:420px;border-radius:20px;background:#0a1a2a;box-shadow:0 20px 50px rgba(0,0,0,.25)"></video><div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn" type="button" id="vAr" style="min-width:110px">العربية</button><button class="btn" type="button" id="vEn" style="min-width:110px">English</button></div></div></section>
 <section id="how"><div class="w"><h2 id="hh"></h2><div class="steps"><div><i>1</i><h3 id="a1"></h3><p id="a2"></p></div><div><i>2</i><h3 id="b1"></h3><p id="b2"></p></div><div><i>3</i><h3 id="c1"></h3><p id="c2"></p></div></div></div></section>
 <section id="demo" class="alt"><div class="w"><h2 id="dh"></h2><p id="dp" class="sub"></p><div class="demo"><div class="l" id="cases"></div><div class="r"><span class="vd" id="vd"></span><p id="why"></p></div></div></div></section>
 <section id="check" style="padding-top:0"><div class="w"><h2 id="ckh"></h2><iframe id="ckf" class="ckf" src="/?app=1" title="YAQIZ" allow="microphone; clipboard-write" loading="lazy"></iframe></div></section>
@@ -191,6 +192,13 @@ draw();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}}
 const wgPaint=WebGate.landing({lang:()=>st.lang});
 $('lg').addEventListener('change',()=>setTimeout(wgPaint,0));$('cc').addEventListener('change',()=>setTimeout(wgPaint,0));
+
+(function(){var v=document.getElementById('pv');if(!v)return;
+ function go(t,play){try{v.currentTime=t;}catch(e){} if(play)v.play().catch(function(){});}
+ var ar=document.getElementById('vAr'),en=document.getElementById('vEn');
+ ar.onclick=function(){go(0,true)};en.onclick=function(){if(v.readyState<1){v.addEventListener('loadedmetadata',function(){go(44.2,true)},{once:true});v.load();}else go(44.2,true)};
+ function lab(){var a=document.documentElement.lang==='ar';document.getElementById('vh').textContent=a?'شاهد يقِظ في 45 ثانية':'Watch YAQIZ in 45 seconds';}
+ lab();new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
 </script>
 </body>
 </html>

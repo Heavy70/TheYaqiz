@@ -22,7 +22,7 @@ const WEB_GATE = GATE.createGate({ free: WEB_FREE, secret: (process.env.WEB_PASS
 const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim(), TURNSTILE_SITEKEY = (process.env.TURNSTILE_SITEKEY || '').trim();  /* Cloudflare Turnstile; both unset = captcha off */
 
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8',
-  '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8' };
+  '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.jpg':'image/jpeg', '.mp4':'video/mp4' };
 
 const SEC = {
   'X-Content-Type-Options':'nosniff',
@@ -788,6 +788,23 @@ function serveStatic(req, res){
   const f = path.normalize(path.join(PUB, p));
   if (f !== PUB && !f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
   if (path.basename(f).startsWith('.')) return send(res, 404, 'Not found');
+  if (path.extname(f) === '.mp4'){   // video: byte ranges (Safari/iOS need them), streamed, never read into memory
+    return fs.stat(f, (e, st) => {
+      if (e || !st.isFile()) return send(res, 404, 'Not found');
+      const h = {'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=604800'};
+      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      let a = 0, z = st.size - 1, code = 200;
+      if (m && (m[1] || m[2])){
+        if (m[1]) { a = +m[1]; if (m[2]) z = Math.min(+m[2], z); } else { a = Math.max(0, st.size - +m[2]); }
+        if (a > z || a >= st.size){ res.writeHead(416, {'Content-Range':'bytes */' + st.size}); return res.end(); }
+        code = 206; h['Content-Range'] = 'bytes ' + a + '-' + z + '/' + st.size;
+      }
+      h['Content-Length'] = z - a + 1;
+      res.writeHead(code, h);
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(f, {start:a, end:z}).pipe(res);
+    });
+  }
   fs.readFile(f, (err, data) => {
     if (err){
       // SPA fallback
