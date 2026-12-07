@@ -85,7 +85,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 @media(max-width:860px){.hero .w{grid-template-columns:1fr;gap:36px;padding-top:36px;padding-bottom:96px}.hero h1{font-size:34px}.phone{width:260px}.demo,.ask,.two{grid-template-columns:1fr}.steps,.feat{grid-template-columns:1fr 1fr}.links{display:none}}
 @media(max-width:600px){.w{padding:0 16px}.nav .w{gap:8px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}.brand{font-size:18px}.bar{display:contents}.brand{order:1}.bar #back{order:2}.bar select{order:3;flex:1 1 45%;max-width:none;min-width:0;width:45%}.hero h1{font-size:30px}.hero p{font-size:16px}.stats b{font-size:26px}.stats span{font-size:12px}.stats .c{padding:14px 6px}section{padding-top:52px;scroll-margin-top:110px}.alt{padding:48px 0;margin-top:52px}h2{font-size:24px}.steps,.feat{grid-template-columns:1fr}.ask{padding:20px}.msgs{height:280px}.ckf{height:880px}footer{margin-top:52px}}
 </style>
-</head>
+<style>.hv{justify-self:center;width:100%;max-width:320px;text-align:center}.hv video{width:100%;border-radius:24px;background:#0a1a2a;box-shadow:0 24px 60px #0008;border:2px solid #4A5666}.hb{display:flex;gap:10px;justify-content:center;margin-top:14px}.hb .btn{min-width:100px}</style></head>
 <body>
 <div class="nav"><div class="w"><a class="brand" href="/"><img src="/logo-mark.png" alt=""><span id="brand"></span></a>
 <nav class="links" aria-label="Sections"><a href="#how" id="n2"></a><a href="#demo" id="n1"></a><a href="#features" id="n3"></a><a href="#limits" id="n4"></a></nav>
@@ -94,9 +94,8 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <label for="lg" class="sr">Language</label><select id="lg"></select></div></div></div>
 <div class="hero"><div class="w"><div class="tx"><div class="hd"><img class="per" src="/persona.jpg" alt="Yaqiz"><span class="tag" id="bd"></span></div><h1 id="h1"></h1><div id="gen"></div><p id="ld"></p>
 <div class="cta"><a class="btn" href="#check" id="cta"></a></div><div class="wg-hero" id="wgHero"></div></div>
-<div class="phone"><div class="scr"><div id="pm" style="color:#4A5666"></div><div class="msg">Your parcel is held. Pay 5 AED: <span style="color:#A8232B">ecrime-ae.com/pay</span></div><div class="v" id="vb"></div><div id="pw" style="margin-top:8px;color:#4A5666"></div></div></div></div></div>
+<div class="hv"><video id="pv" controls playsinline preload="none" poster="/promo-poster.jpg" src="/promo.mp4"></video><div class="hb"><button class="btn" type="button" id="vAr">العربية</button><button class="btn" type="button" id="vEn">English</button></div><div hidden><div id="pm"></div><div id="vb"></div><div id="pw"></div></div></div></div></div></div>
 <div class="stats"><div class="w"><div><div class="c"><b>193</b><span id="s1"></span></div><div class="c"><b>1952</b><span id="s2"></span></div><div class="c"><b>1487</b><span id="s3"></span></div></div></div></div>
-<style>#vid h2::after,#vid h2::before{display:none}</style><section id="vid" class="alt"><div class="w" style="text-align:center"><h2 id="vh"></h2><video id="pv" controls playsinline preload="none" poster="/promo-poster.jpg" src="/promo.mp4" style="width:100%;max-width:420px;border-radius:20px;background:#0a1a2a;box-shadow:0 20px 50px rgba(0,0,0,.25)"></video><div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn" type="button" id="vAr" style="min-width:110px">العربية</button><button class="btn" type="button" id="vEn" style="min-width:110px">English</button></div></div></section>
 <section id="how"><div class="w"><h2 id="hh"></h2><div class="steps"><div><i>1</i><h3 id="a1"></h3><p id="a2"></p></div><div><i>2</i><h3 id="b1"></h3><p id="b2"></p></div><div><i>3</i><h3 id="c1"></h3><p id="c2"></p></div></div></div></section>
 <section id="demo" class="alt"><div class="w"><h2 id="dh"></h2><p id="dp" class="sub"></p><div class="demo"><div class="l" id="cases"></div><div class="r"><span class="vd" id="vd"></span><p id="why"></p></div></div></div></section>
 <section id="check" style="padding-top:0"><div class="w"><h2 id="ckh"></h2><iframe id="ckf" class="ckf" src="/?app=1" title="YAQIZ" allow="microphone; clipboard-write" loading="lazy"></iframe></div></section>
@@ -198,8 +197,7 @@ $('lg').addEventListener('change',()=>setTimeout(wgPaint,0));$('cc').addEventLis
  function go(t,play){try{v.currentTime=t;}catch(e){} if(play)v.play().catch(function(){});}
  var ar=document.getElementById('vAr'),en=document.getElementById('vEn');
  ar.onclick=function(){go(0,true)};en.onclick=function(){if(v.readyState<1){v.addEventListener('loadedmetadata',function(){go(44.2,true)},{once:true});v.load();}else go(44.2,true)};
- function lab(){var a=document.documentElement.lang==='ar';document.getElementById('vh').textContent=a?'شاهد يقِظ في 45 ثانية':'Watch YAQIZ in 45 seconds';}
- lab();new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
+ })();
 </script>
 </body>
 </html>
