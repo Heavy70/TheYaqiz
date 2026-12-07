@@ -22,7 +22,7 @@ const WEB_GATE = GATE.createGate({ free: WEB_FREE, secret: (process.env.WEB_PASS
 const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim(), TURNSTILE_SITEKEY = (process.env.TURNSTILE_SITEKEY || '').trim();  /* Cloudflare Turnstile; both unset = captcha off */
 
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8',
-  '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8' };
+  '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.jpg':'image/jpeg', '.mp4':'video/mp4' };
 
 const SEC = {
   'X-Content-Type-Options':'nosniff',
@@ -694,9 +694,10 @@ async function chatApi(req, res){
   if (/[\u0600-\u06FF]/.test(last) && !['ar','ur','fa'].includes(c.lang)) c.lang = 'ar';
   else if (/[\u0900-\u097F]/.test(last)) c.lang = 'hi';
   else if (/[\u1200-\u137F]/.test(last)) c.lang = 'am';
+  const LATIN_LAST = !/[\u0600-\u06FF\u0900-\u097F\u1200-\u137F]/.test(last);
   /* Haiku 5.5 thinks by default and max_tokens covers thinking + answer, so a long hidden think left only a few words of reply: thinking is off for chat */
   const ask = async (extra) => {
-    const payload = JSON.stringify({ model:MODEL, max_tokens:1500, thinking:{ type:'disabled' }, system: CHAT_SYS + '\n\nApp language: ' + CHAT_LANGS[c.lang] + (c.ctx ? '\n\n' + c.ctx : '') + (extra || ''), messages:c.m });
+    const payload = JSON.stringify({ model:MODEL, max_tokens:1500, thinking:{ type:'disabled' }, system: CHAT_SYS + '\n\nApp language: ' + CHAT_LANGS[c.lang] + (LATIN_LAST && !['ar','ur','fa','hi','am'].includes(c.lang) ? '\nThe latest user message is written in Latin script: reply ONLY in ' + CHAT_LANGS[c.lang] + ', even if earlier messages in this conversation were in another language.' : '') + (c.ctx ? '\n\n' + c.ctx : '') + (extra || ''), messages:c.m });
     const call = k => fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{ 'x-api-key':k, 'anthropic-version':'2023-06-01', 'content-type':'application/json' }, body: payload });
     let r = await call(CHAT_KEY);
     /* the separate assistant key rejected, or the service busy: one more try (with the main key when there is one) */
@@ -729,7 +730,7 @@ const CHAT_FALLBACK = {
 const GTTS_ON = !/^(0|false|off)$/i.test(process.env.YAQIZ_GOOGLE_TTS || 'on');
 const TTS_PER_IP_DAY = +(process.env.YAQIZ_TTS_PER_IP_DAY || 60);
 const GG_CHARS_DAY = +(process.env.YAQIZ_GOOGLE_CHARS_DAY || 25000);   /* about 750k characters a month: inside the 1M free WaveNet tier */
-const GG_VOICES = { ar:['ar-XA','ar-XA-Wavenet-B'], en:['en-GB','en-GB-Wavenet-B'], ur:['ur-IN','ur-IN-Wavenet-B'], hi:['hi-IN','hi-IN-Wavenet-B'], tl:['fil-PH','fil-PH-Wavenet-C'] };   /* all male voices; Persian and Amharic have no Google voice: the browser speaks */
+const GG_VOICES = { ar:['ar-XA','ar-XA-Wavenet-B'], en:['en-US','en-US-Neural2-J'], ur:['ur-IN','ur-IN-Wavenet-B'], hi:['hi-IN','hi-IN-Wavenet-B'], tl:['fil-PH','fil-PH-Wavenet-C'] };   /* all male voices; Persian and Amharic have no Google voice: the browser speaks */
 function ttsLang(text, ui){
   if (/[ሀ-፿]/.test(text)) return 'am';
   if (/[ऀ-ॿ]/.test(text)) return 'hi';
@@ -787,6 +788,23 @@ function serveStatic(req, res){
   const f = path.normalize(path.join(PUB, p));
   if (f !== PUB && !f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
   if (path.basename(f).startsWith('.')) return send(res, 404, 'Not found');
+  if (path.extname(f) === '.mp4'){   // video: byte ranges (Safari/iOS need them), streamed, never read into memory
+    return fs.stat(f, (e, st) => {
+      if (e || !st.isFile()) return send(res, 404, 'Not found');
+      const h = {'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=604800'};
+      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      let a = 0, z = st.size - 1, code = 200;
+      if (m && (m[1] || m[2])){
+        if (m[1]) { a = +m[1]; if (m[2]) z = Math.min(+m[2], z); } else { a = Math.max(0, st.size - +m[2]); }
+        if (a > z || a >= st.size){ res.writeHead(416, {'Content-Range':'bytes */' + st.size}); return res.end(); }
+        code = 206; h['Content-Range'] = 'bytes ' + a + '-' + z + '/' + st.size;
+      }
+      h['Content-Length'] = z - a + 1;
+      res.writeHead(code, h);
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(f, {start:a, end:z}).pipe(res);
+    });
+  }
   fs.readFile(f, (err, data) => {
     if (err){
       // SPA fallback

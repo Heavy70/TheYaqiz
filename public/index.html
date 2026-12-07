@@ -1242,7 +1242,7 @@ function applyLang(){
  if(lastRun&&$('#res').classList.contains('show'))lastRun();
 }
 const LNAME={ar:'العربية',en:'English',ur:'اردو',hi:'हिन्दी',tl:'Tagalog',fa:'فارسی',am:'አማርኛ',lg:'Luganda'};
-function setLang(l){lang=l;store.set('lang',lang);const m=$('#langMenu');if(m)m.remove();applyLang()}
+function setLang(l){if(l!==lang){try{chatMsgs=[];stopSpeak()}catch(e){}}lang=l;store.set('lang',lang);const m=$('#langMenu');if(m)m.remove();applyLang()}
 function langMenu(){
  let m=$('#langMenu');if(m){m.remove();return}
  m=document.createElement('div');m.id='langMenu';m.setAttribute('role','menu');
