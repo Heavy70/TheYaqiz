@@ -769,7 +769,7 @@ async function googleTts(text, l){
 const ttsAvailable = () => GTTS_ON;
 async function ttsApi(req, res){
   if (!ttsAvailable()) return json(res, 503, { error:'tts_off' });
-  let b; try { b = JSON.parse(await readBody(req, 16 * 1024)); } catch(e){ return json(res, 400, { error:'bad_request' }); }
+  let b; try { b = JSON.parse(await readBody(req, 16 * 1024)) || {}; } catch(e){ return json(res, 400, { error:'bad_request' }); }
   const text = typeof b.text === 'string' ? maskNums(b.text.trim()).slice(0, 2500) : '';
   if (!text) return json(res, 400, { error:'bad_request' });
   const l = ttsLang(text, CHAT_LANGS[b.lang] ? b.lang : 'en');
@@ -851,7 +851,7 @@ function pageOk(ip){
 async function gateApi(req, res){
   if (req.method !== 'POST') return json(res, 405, { error:'method' });
   let b = {};
-  try { b = JSON.parse((await readBody(req, 4096)) || '{}'); } catch(e){ return json(res, 400, { error:'bad_request' }); }
+  try { b = JSON.parse((await readBody(req, 4096)) || '{}') || {}; } catch(e){ return json(res, 400, { error:'bad_request' }); }
   const ip = clientIp(req);
   if (WEB_GATE.left(ip) <= 0) return json(res, 429, { error:'free_limit', left:0 });
   if (!(await GATE.verifyTurnstile(TURNSTILE_SECRET, String(b.turnstile || ''), ip))) return json(res, 403, { error:'captcha' });
