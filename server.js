@@ -507,10 +507,11 @@ const dnsMod = require('dns'), netMod = require('net'), httpsMod = require('http
 function privIp(ip){
   if (netMod.isIPv6(ip)){
     const l = ip.toLowerCase(); const m = l.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); if (m) return privIp(m[1]);
-    return l === '::' || l === '::1' || /^f[cd]/.test(l) || /^fe[89ab]/.test(l);
+    /* global unicast (2000::/3) only: refuses loopback/local/NAT64, and the 6to4 and Teredo ranges that can embed an internal IPv4 */
+    return !/^[23][0-9a-f]{3}:/.test(l) || /^2002:/.test(l) || /^2001:0{0,4}:/.test(l);
   }
   const p = ip.split('.').map(Number); if (p.length !== 4 || p.some(x => !(x >= 0 && x <= 255))) return true;
-  return p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || (p[0] === 192 && p[1] === 0 && p[2] === 0);
+  return p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || (p[0] === 192 && p[1] === 0 && p[2] === 0) || (p[0] === 198 && (p[1] === 18 || p[1] === 19));
 }
 function safeLookup(host, opts, cb){          /* validates the address actually connected to (blocks DNS rebinding) */
   dnsMod.lookup(host, { all: true }, (err, addrs) => {
