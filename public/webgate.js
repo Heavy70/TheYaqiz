@@ -12,6 +12,7 @@
   var S = {
     ar: {
       soon: 'قريبًا', badgeAria: '{s} — قريبًا',
+      macNote: 'ملاحظة: على أجهزة Mac بمعالج Apple silicon يتطلب تطبيق يقِظ نظام macOS 27 أو أحدث.',
       left: 'متبقٍ لك {n} من {m} فحوصات مجانية اليوم', leftNone: 'انتهت فحوصاتك المجانية اليوم ({m} من {m})',
       limT: 'انتهى الحد المجاني اليوم',
       limP: 'استهلكت الحد المجاني اليومي على الويب. حمّل تطبيق يقِظ للحصول على فحص أساسي غير محدود على هاتفك.',
@@ -31,6 +32,7 @@
     },
     en: {
       soon: 'Coming soon', badgeAria: '{s} — Coming soon',
+      macNote: 'Note: on Apple silicon Macs, the Yaqiz app requires macOS 27 or later.',
       left: '{n} of {m} free checks left today', leftNone: 'No free checks left today ({m} of {m} used)',
       limT: 'Daily free limit reached',
       limP: 'You have used today’s free checks on the web. Get the Yaqiz app for unlimited basic checks on your phone.',
@@ -64,6 +66,7 @@
     '.wg-badge svg{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
     '.wg-badge small{display:block;font-size:11px;color:var(--wg-gold);font-weight:700}.wg-badge b{display:block;font-size:15px;font-weight:700}',
     '.wg-badges{display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
+    '.wg-mac{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--wg-mut);text-align:start}.wg-hero .wg-mac{color:#D5D9E1}',
     '.wg-left{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--wg-mut)}.wg-left.none{color:#A8232B}',
     '.wg-off{opacity:.55}',
     '.wg-busy{margin:8px 0 0;font-size:13px;color:var(--wg-mut)}',
@@ -109,6 +112,7 @@
       '<span><small>' + esc(s('soon')) + '</small><b dir="ltr">' + esc(name) + '</b></span></span>';
   }
   function badges() { return '<div class="wg-badges">' + badge('App Store') + badge('Google Play') + '</div>'; }
+  function macNote() { return '<div class="wg-mac" dir="auto">' + esc(s('macNote')) + '</div>'; }
   function lockHtml() {
     return '<div class="wg-lock" role="group" aria-label="' + esc(s('lockT')) + '"><div class="wg-lock-h">' + ICON_LOCK + '<b dir="auto">' + esc(s('lockT')) + '</b></div>' +
       '<p dir="auto">' + esc(s('lockD')) + '</p><ul>' +
@@ -121,7 +125,7 @@
     }).join('');
     return '<div class="w"><h2 dir="auto">' + esc(s('cmpH')) + '</h2><div class="wg-cmp-wrap"><table class="wg-cmp"><caption class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + esc(s('cmpCap')) + '</caption>' +
       '<thead><tr><th scope="col">' + esc(s('cmpF')) + '</th><th scope="col">' + esc(s('cmpW')) + '</th><th scope="col">' + esc(s('cmpA')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div style="margin-top:16px">' + badges() + '</div></div>';
+      '<div style="margin-top:16px">' + badges() + macNote() + '</div></div>';
   }
 
   /* smart banner: phone browsers only, top level only (not inside the landing page's checker frame); informational, there is no store link yet */
@@ -353,7 +357,7 @@
     getLang = opts.lang; injectCss();
     function paint() {
       var h = document.getElementById('wgHero');
-      if (h) h.innerHTML = '<p dir="auto">' + esc(s('heroD')) + '</p>' + badges();
+      if (h) h.innerHTML = '<p dir="auto">' + esc(s('heroD')) + '</p>' + badges() + macNote();
       var c = document.getElementById('compare');
       if (c) c.innerHTML = compareHtml(cfg.free);
       banner();
