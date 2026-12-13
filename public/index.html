@@ -564,7 +564,7 @@ footer .dev b{color:var(--brand)}
   </section>
 </main>
 
-<footer><div class="dev" data-i18n-html="dev"></div><div style="text-align:center;margin-top:8px"><a href="/privacy">سياسة الخصوصية · Privacy Policy</a> · <a href="mailto:support@theyaqiz.com?subject=YAQIZ%20B2B">يقِظ للشركات والبنوك · YAQIZ for Business</a></div></footer>
+<footer><div class="dev" data-i18n-html="dev"></div><div style="text-align:center;margin-top:8px"><a href="/privacy">سياسة الخصوصية · Privacy Policy</a> · <a href="#" id="b2bLink">يقِظ للشركات والبنوك · YAQIZ for Business</a></div></footer>
 
 <nav class="bnav" id="bnav">
   <button data-go="home" class="on"><svg class="i"><use href="#i-home"/></svg><span data-i18n="nHome"></span></button>
@@ -579,6 +579,13 @@ footer .dev b{color:var(--brand)}
   <ol><li data-i18n-html="ios1"></li><li data-i18n-html="ios2"></li><li data-i18n-html="ios3"></li></ol>
   <p class="hint" data-i18n="iosAnd"></p>
   <button class="btn block" id="iosClose" data-i18n="ok"></button>
+</div></div>
+<div class="sheet" id="b2bSheet"><div class="pn">
+  <h2 data-i18n="b2bH"></h2>
+  <ol><li data-i18n-html="b2bItem1"></li><li data-i18n-html="b2bItem2"></li><li data-i18n-html="b2bItem3"></li></ol>
+  <p class="hint" data-i18n="b2bNote"></p>
+  <a class="btn block" style="margin-bottom:8px" href="mailto:support@theyaqiz.com?subject=YAQIZ%20B2B" data-i18n="b2bBtn"></a>
+  <button class="btn block" id="b2bClose" data-i18n="ok"></button>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -647,6 +654,12 @@ footer:['يقِظ نموذج أولي مستقل مقدَّم لتحدي هاك�
 nHome:['الرئيسية','Home'],nCall:['مكالمة','Call'],nMore:['المزيد','More'],
 iosH:['ثبّت يقِظ على آيفون','Install YAQIZ on iPhone'],ios1:['افتح هذا الرابط في <b>Safari</b>.','Open this link in <b>Safari</b>.'],ios2:['اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى).','Tap the <b>Share</b> button (square with an up arrow).'],ios3:['اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>إضافة</b>.','Choose <b>“Add to Home Screen”</b>, then <b>Add</b>.'],
 iosAnd:['على أندرويد: من قائمة Chrome (⋮) اختر «تثبيت التطبيق».','On Android: in Chrome’s menu (⋮) choose “Install app”.'],ok:['حسنًا','OK'],
+b2bH:['يقِظ للشركات والبنوك','YAQIZ for Business & Banks'],
+b2bItem1:['<b>تراخيص بالجملة</b> — اشتراكات يقِظ لموظفيكم أو عملائكم بسعر تفضيلي للأعداد الكبيرة.','<b>Bulk licences</b> — YAQIZ subscriptions for your staff or customers at a volume rate.'],
+b2bItem2:['<b>خدمة الفحص اليدوي (Batch)</b> — أرسلوا لنا قائمة روابط أو أرقام أو حسابات دفعة واحدة، ونعيد لكم تقرير الحكم عليها.','<b>Manual batch-check service</b> — send us a list of links, numbers or accounts at once and get back a verdict report.'],
+b2bItem3:['<b>نسخة مشتركة بشعاركم</b> — واجهة التطبيق نفسها بشعار جهتكم وألوانها، كخدمة حماية وتوعية لعملائكم.','<b>Co-branded version</b> — the same app experience under your own brand, as a protection and awareness service for your customers.'],
+b2bNote:['قائمة الأسعار التفصيلية متاحة عند الطلب عبر البريد، ولا تُنشر هنا.','A detailed price list is available on request by email, and is not published here.'],
+b2bBtn:['اطلب قائمة الأسعار','Request the price list'],
 pasteFirst:['الصق رسالة أولًا','Paste a message first'],enterUrl:['أدخل رابطًا','Enter a link'],
 textHl:['النص مع تظليل العبارات المريبة','Text with suspicious phrases highlighted'],signals:['مؤشرات الخطر','Risk signals'],why:['لماذا هذا الحكم؟','Why this verdict?'],result:['النتيجة','Result'],
 noPat:['لم تُرصد أنماط احتيال معروفة.','No known scam patterns found.'],evid:['الأدلة','Evidence'],senderPh:['المرسل (اختياري): رقم الجوال أو الاسم الظاهر','Sender (optional): number or displayed name'],mAuto:['تحليل معمّق تلقائي للحالات غير الواضحة','Automatic deep analysis for unclear cases'],autoOffD:['متوقف — يبقى نص الرسالة على جهازك','Off — your message text stays on your device'],autoOnD:['مفعّل — يُرسَل النص للتحليل عند عدم الوضوح فقط','On — the text is sent for analysis only when the result is unclear'],privacyAuto:['الفحص الأساسي داخل جهازك. في الحالات غير الواضحة فقط يُرسَل النص للتحليل المعمّق (فعّلتَ ذلك).','The basic check runs on your device. Only for unclear results the text is sent for deep analysis (you turned this on).'],privacyAi:['يبدأ الفحص داخل جهازك، ثم يُرسَل النص إلى خدمة ذكاء اصطناعي لتحليل أعمق، ولا يُحفظ.','The check runs on your device first, then the text is sent to an AI service for a deeper analysis. It is not stored.'],qrFound:['الصورة تحتوي رمز QR يقود إلى: ','The image contains a QR code leading to: '],aiRow:['تحليل الذكاء الاصطناعي','AI analysis'],aiRun:['جارٍ التحليل…','analysing…'],whatNow:['ماذا أفعل الآن؟','What should I do now?'],repNowH:['خطر مرتفع (75% فأكثر): بلّغ شرطة أبوظبي الآن','High risk (75%+): report it to Abu Dhabi Police now'],repNowD:['اضغط قناة: يفتح تطبيق البريد أو الرسائل لديك والبلاغ جاهز. لا يُرسل شيء إلا بعد أن تضغط إرسال.','Tap a channel: your own mail or SMS app opens with the report filled in. Nothing is sent until you press send.'],prepRep:['جهّز بلاغًا','Prepare a report'],
@@ -1290,6 +1303,9 @@ $('#installBtn').onclick=doInstall;$('#moreInstall').onclick=doInstall;
 $('#installX').onclick=()=>{$('#installBar').classList.remove('show');store.set('noInstall',true)};
 $('#iosClose').onclick=()=>$('#iosSheet').classList.remove('show');
 $('#iosSheet').onclick=e=>{if(e.target.id==='iosSheet')$('#iosSheet').classList.remove('show')};
+$('#b2bLink').onclick=e=>{e.preventDefault();$('#b2bSheet').classList.add('show')};
+$('#b2bClose').onclick=()=>$('#b2bSheet').classList.remove('show');
+$('#b2bSheet').onclick=e=>{if(e.target.id==='b2bSheet')$('#b2bSheet').classList.remove('show')};
 if(standalone)$('#moreInstall').classList.add('hidden');
 /* the website is not an installable app: the old offline worker removes itself (sw.js) */
 if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}}
