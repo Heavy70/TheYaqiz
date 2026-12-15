@@ -9,8 +9,8 @@ const MODEL = process.env.YAQIZ_MODEL || 'claude-haiku-5-5';
 const PER_IP_DAY = Math.min(10, +(process.env.YAQIZ_PER_IP_DAY || 10)); /* AI checks per IP per day: never more than 10 */
 const GLOBAL_DAY = +(process.env.YAQIZ_GLOBAL_DAY || 500);
 const CHAT_KEY = (process.env.YAQIZ_CHAT_KEY || '').trim() || KEY;     /* assistant key: a separate key when set, else the same as the analysis key */
-/* the site is an info page: the assistant only answers questions about the app, with a low hard cap (env can lower, never raise) */
-const CHAT_PER_IP_DAY = Math.min(5, +(process.env.YAQIZ_CHAT_PER_IP_DAY || 5)), CHAT_GLOBAL_DAY = Math.min(300, +(process.env.YAQIZ_CHAT_GLOBAL_DAY || 300));
+/* the site is an info page: the assistant gives ONE answer per visitor per day, then points to the app download (env can lower, never raise) */
+const CHAT_PER_IP_DAY = Math.min(1, +(process.env.YAQIZ_CHAT_PER_IP_DAY || 1)), CHAT_GLOBAL_DAY = Math.min(300, +(process.env.YAQIZ_CHAT_GLOBAL_DAY || 300));
 const PUB = path.join(__dirname, 'public');
 const REG = require('./public/registry.js');           // single source of truth for official domains
 const GSB_KEY = (process.env.GSB_API_KEY || '').trim();           // optional: Google Safe Browsing key
@@ -652,6 +652,7 @@ Rules:
   avoid MSA forms: يجب عليك، لذلك، إذا تلقيت، قم بـ، ينبغي، لا تقم، هذا يعني، الرسالة النصية، الهاتف.
   example: "هلا والله. هالمسج شكله احتيال، ترا الشرطة ما ترسل روابط دفع مخالفات في المسجات. لا تدوس على الرابط ولا تعطي حد بياناتك. ادفع من تطبيق الشرطة الرسمي، وإذا تبا تبلّغ كلّم أمان على 800 2626."
   Keep numbers, app names, channel names and the official contact details exactly as in the knowledge base.
+- Do not add any line about downloading the app: the website adds it after your reply.
 - Be short and plain: at most about 120 words, with a few short steps when useful. Write plain text only: no markdown, no asterisks, no # headings; number steps like "1.".
 - Never ask for or accept passwords, one-time codes, card numbers or Emirates ID numbers. If the user shares one, tell them not to share it and that no real organisation asks for it.
 - You cannot check anything on the website: for any check, send the user to the YAQIZ app. Never say a message, link or number is safe or a scam.
@@ -717,13 +718,24 @@ async function chatApi(req, res){
     let a = await ask();
     /* an empty answer (for example a declined or cut-off turn) is retried once with a plain instruction, and never shown as an error */
     if (a && !a.reply) a = await ask('\n\nAlways answer with at least one helpful sentence within your scope. If the question is outside the knowledge base, say so briefly and point to the YAQIZ app or Aman (800 2626).');
-    if (a && a.reply) return json(res, 200, a);
-    if (a) return json(res, 200, { reply: CHAT_FALLBACK[c.lang] || CHAT_FALLBACK.en, handover: true });
+    if (a && a.reply) return json(res, 200, Object.assign(a, { reply: withDl(a.reply, c.lang) }));
+    if (a) return json(res, 200, { reply: withDl(CHAT_FALLBACK[c.lang] || CHAT_FALLBACK.en, c.lang), handover: true });
     return json(res, 502, { error:'ai_error' });
   } catch(e){ console.error('chat', e.message); return json(res, 502, { error:'ai_error' }); }
 }
 /* the user says money or a code has already gone, or they are being threatened: always show the Aman buttons, whatever the model wrote */
 const CHAT_HANDOVER = /(دفعت|حوّلت|حولت|عطيته|عطيتهم|أعطيت|اعطيت|شاركت|أرسلت (له|لهم)? ?(الكود|الرمز|رقم البطاقة)|ثبّت|ثبت تطبيق|يهددني|يبتزني|paid|transferred|sent (him|them|the) money|gave (him|them|my)|shared (my|the) (code|otp|card|password)|installed|screen ?share|threaten|blackmail|ادائیگی کر دی|पैसे भेज|nagbayad|پرداخت کردم)/i;
+/* every reply ends with the download pointer: the site gives one answer, the app does the rest */
+const CHAT_DL = {
+  ar: 'للمزيد، نزّل تطبيق يقِظ حال توفره في App Store وGoogle Play.',
+  en: 'For more, download the YAQIZ app as soon as it is available on the App Store and Google Play.',
+  ur: 'مزید کے لیے، یقِظ ایپ App Store اور Google Play پر دستیاب ہوتے ہی ڈاؤن لوڈ کریں۔',
+  hi: 'अधिक जानकारी के लिए, YAQIZ ऐप App Store और Google Play पर उपलब्ध होते ही डाउनलोड करें।',
+  tl: 'Para sa higit pa, i-download ang YAQIZ app kapag available na ito sa App Store at Google Play.',
+  fa: 'برای اطلاعات بیشتر، اپ یقِظ را به محض عرضه در App Store و Google Play دانلود کنید.',
+  am: 'ለተጨማሪ፣ YAQIZ መተግበሪያ በApp Store እና Google Play ላይ እንደቀረበ ያውርዱ።',
+  lg: 'Okufuna ebisingawo, wanula app ya YAQIZ bw’eneeba ku App Store ne Google Play.' };
+const withDl = (reply, lang) => reply + '\n\n' + (CHAT_DL[lang] || CHAT_DL.en);
 const CHAT_FALLBACK = {
   ar: 'ما قدرت أجاوب على هالسؤال الحين. إذا عندك مسج أو رابط أو رقم تشك فيه، افحصه في تطبيق يقِظ. وإذا تبا تبلّغ، كلّم أمان على 800 2626 أو أرسل مسج على 2828، وفي الخطر اتصل على 999.',
   en: 'I couldn’t answer that just now. If you have a suspicious message, link or number, check it in the YAQIZ app. To report, contact Aman on 800 2626 or SMS 2828, and call 999 in an emergency.' };
@@ -899,4 +911,4 @@ function route(req, res){
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
   serveStatic(req, res);
 }
-if (typeof module !== 'undefined') module.exports = { cleanChat, maskNums, CHAT_SYS, ttsLang, GG_VOICES, refreshWatch, hostFacts, TEL_LINE };
+if (typeof module !== 'undefined') module.exports = { CHAT_DL, withDl, cleanChat, maskNums, CHAT_SYS, ttsLang, GG_VOICES, refreshWatch, hostFacts, TEL_LINE };
