@@ -56,22 +56,16 @@ const { createGate, verifyTurnstile } = require('../gate.js');
   try {
     const cfg = J(await call('GET', '/api/config'));
     assert.deepStrictEqual(cfg, { free: 3, turnstile: '' });
-    assert.strictEqual((await call('GET', '/api/domain?d=example.com')).code, 403, 'domain needs a pass');
-    assert.strictEqual(J(await call('GET', '/api/domain?d=example.com')).error, 'gate');
-    assert.strictEqual((await call('POST', '/api/analyze', { 'content-type': 'application/json' }, '{}')).code, 403, 'analyze needs a pass');
-    assert.strictEqual((await call('GET', '/api/shot?u=https://example.com')).code, 403);
-    assert.strictEqual(J(await call('GET', '/api/watch')).error, 'app_only');
-    const passes = [];
-    for (let i = 0; i < 3; i++) { const r = await call('POST', '/api/gate', { 'content-type': 'application/json' }, '{}'); assert.strictEqual(r.code, 200); passes.push(J(r).pass); assert.strictEqual(J(r).left, 2 - i); }
-    const r4 = await call('POST', '/api/gate', { 'content-type': 'application/json' }, '{}');
-    assert.strictEqual(r4.code, 429); assert.strictEqual(J(r4).error, 'free_limit');
-    const ok = await call('GET', '/api/domain', { 'x-web-pass': passes[0] });
-    assert.strictEqual(ok.code, 400, 'with a pass the request reaches the handler (no host given)');
-    assert.strictEqual((await call('GET', '/api/domain?d=a.com', { 'x-web-pass': 'bogus.pass.value.here.1234' })).code, 403);
-    /* screenshots / OCR are app-only: an image in the body is refused before any model call */
-    const img = await call('POST', '/api/analyze', { 'content-type': 'application/json', 'x-web-pass': passes[1] }, JSON.stringify({ text: 'hi', image: 'AAAA', mediaType: 'image/png' }));
-    assert.strictEqual(img.code, 403); assert.strictEqual(J(img).error, 'app_only');
-    const bot = await call('POST', '/api/gate', { 'user-agent': 'curl/8.0', 'content-type': 'application/json' }, '{}');
+    /* info-only site: every check route is closed on the web (410 app_only), with or without a pass */
+    for (const [m, u] of [['GET','/api/domain?d=example.com'],['POST','/api/analyze'],['GET','/api/open?u=https://example.com'],['GET','/api/shot?u=https://example.com'],['GET','/api/watch'],['POST','/api/gate']]) {
+      const r = await call(m, u, { 'content-type': 'application/json', 'x-web-pass': 'bogus.pass.value.here.1234' }, m === 'POST' ? '{}' : undefined);
+      assert.strictEqual(r.code, 410, u + ' is closed'); assert.strictEqual(J(r).error, 'app_only');
+    }
+    /* the old web checker is not served: home and /index.html give the info page, checker scripts 404 */
+    const home = await call('GET', '/?app=1'); assert.strictEqual(home.code, 200); assert(/c_hello/.test(home.body) && !/id="ckf"/.test(home.body));
+    assert(/c_hello/.test((await call('GET', '/index.html')).body));
+    assert.strictEqual((await call('GET', '/engine.js')).code, 404);
+    const bot = await call('POST', '/api/chat', { 'user-agent': 'curl/8.0', 'content-type': 'application/json' }, '{}');
     assert.strictEqual(bot.code, 403, 'scripts are refused by the existing anti-scraping rules');
     const csp = (await call('GET', '/api/config')).h['content-security-policy'];
     assert(/challenges\.cloudflare\.com/.test(csp) && /frame-src 'self'/.test(csp));
