@@ -42,7 +42,7 @@ nav.toc a{margin-inline-end:14px}
 
 <article data-l="ar" dir="rtl">
 <h1>التحديثات الجديدة في يقِظ</h1>
-<p class="m">15 ديسمبر 2026 · <span class="tag">الإصدار القادم</span> تصل هذه المميزات مع نسخة التطبيق القادمة على iOS وAndroid بعد اجتيازها مراجعة المتجرين.</p>
+<p class="m">21 ديسمبر 2026 · <span class="tag">الإصدار القادم</span> تصل هذه المميزات مع نسخة التطبيق القادمة على iOS وAndroid بعد اجتيازها مراجعة المتجرين.</p>
 <nav class="toc m"><a href="#doc-ar">فحص الوثائق الرسمية</a><a href="#verdict-ar">أحكام أدق في كل الفحوص</a><a href="#sec-ar">الخصوصية والحماية</a><a href="#limits-ar">الحدود</a></nav>
 
 <h2 id="doc-ar">1. فحص الوثائق الرسمية (جديد)</h2>
@@ -51,29 +51,14 @@ nav.toc a{margin-inline-end:14px}
 <h3>أ. رمز QR للوثائق الرقمية</h3>
 <p>امسح رمز QR الموجود على الوثيقة الرقمية، فيتأكد يقِظ أن الرمز يقود فعلًا إلى منصة تحقق رسمية مثل UAE Verify أو كاتب العدل أو وزارة الخارجية أو الهيئة الاتحادية للهوية والجنسية أو الهوية الرقمية UAE PASS. وإن قاد إلى موقع يقلّد منصة رسمية، ينبّهك يقِظ إلى ذلك.</p>
 
-<h3>ب. شريحة الجواز أو الهوية</h3>
-<p>الجوازات الإلكترونية تحمل شريحة وقّعتها الدولة المُصدِرة. يقرأ هاتفك الشريحة عبر NFC بعد أن تُدخل بيانات الوثيقة كما هي مطبوعة، ثم يتحقق خادم يقِظ من ثلاثة أمور:</p>
-<ul>
-<li>أن بيانات الشريحة وصورتها لم تُعدَّل بعد التوقيع.</li>
-<li>أن توقيع الدولة على البيانات صحيح.</li>
-<li>أن شهادة التوقيع صادرة عن الجهة الجذرية الرسمية لتلك الدولة، بالاعتماد على قائمة الثقة الدولية التي تنشرها الجهة الألمانية الرسمية لأمن المعلومات.</li>
-</ul>
-<p>النتيجة واحدة من أربع: <b>أصلية</b> (نجحت الثلاثة)، أو <b>المُصدِر غير مؤكد</b> (البيانات سليمة لكن جهة الدولة الجذرية غير متاحة لنا؛ وهذا لا يعني أنها مزورة)، أو <b>معدَّلة</b>، أو <b>غير صالحة</b>.</p>
-<div class="box"><b>كيف تقرأ الشريحة:</b>
-<ul>
-<li>على iPhone: يلزم iPhone 7 أو أحدث. لا تحتاج تفعيل أي إعداد؛ القراءة تعمل مباشرة.</li>
-<li>على Android: يلزم هاتف يدعم NFC، مع تشغيل NFC من الإعدادات.</li>
-<li>ضع أعلى الهاتف على صفحة الصورة في الجواز (أو على البطاقة) ولا تحرّكه حتى تظهر «تمت القراءة».</li>
-</ul></div>
+<h3>ب. الوكالات القانونية والشهادات</h3>
 
-<h3>ج. مطابقة الوجه مع التأكد من الحضور</h3>
-<p>بعد قراءة الشريحة يمكنك مطابقة وجه حامل الوثيقة بالصورة المحفوظة فيها: صورة مواجِهة ثم صورة مع التفات خفيف، ليتأكد يقِظ أن أمام الكاميرا شخصًا حاضرًا لا صورة ثابتة، ثم يقارن الوجه بصورة الشريحة. تجري المقارنة على خادم يقِظ نفسه بنموذجين مفتوحي المصدر، ولكل محاولة رمز صالح لمرة واحدة ولمدة خمس دقائق.</p>
-
-<h3>د. الوكالات القانونية والشهادات</h3>
 <ul>
 <li><b>الوكالات:</b> يوجّهك يقِظ إلى صفحة البحث الرسمية لدى كاتب العدل للتحقق برقم الوكالة، وينبّهك ألا تعتمد على رمز QR وحده في الوكالة.</li>
 <li><b>الشهادات الدراسية وشهادات الميلاد المصدّقة:</b> إرشاد خطوة بخطوة إلى منصات التحقق والتصديق الرسمية.</li>
 </ul>
+
+<p class="box"><b>ملاحظة:</b> لا يقرأ يقِظ شريحة الجواز أو الهوية، ولا يطلب صورة وجهك. فحص الوثائق يعتمد على رمز QR والروابط ومنصات التحقق الرسمية.</p>
 
 <h2 id="verdict-ar">2. أحكام أدق ومتّسقة في كل الفحوص</h2>
 <ul>
@@ -81,30 +66,31 @@ nav.toc a{margin-inline-end:14px}
 <li>عند اجتماع عدة إشارات تحذير يصبح الحكم «مشبوه» بدل «غير معروف»، وإن لم تكفِ الإشارات يظهر تنبيه بالحذر مع أسبابه.</li>
 <li>كشف صفحات الاحتيال الاستثماري التي تعد بأرباح سريعة أو ثابتة.</li>
 <li>تمييز أدق لأسماء الجهات والعلامات التجارية داخل النص، فلا يُحسب ذكر كلمة عادية انتحالًا.</li>
+<li><b>حسابات الشخصيات العامة:</b> لا يُعدّ الحساب رسميًا إلا إذا أكّده موقع رسمي موثّق يشير إلى صاحبه؛ وإلا يظهر تنبيه محايد بأن الشخصية معروفة وأن الحساب غير مؤكد أنه الرسمي، مع بقاء كشف الحسابات المنتحلة.</li>
+<li>الحساب الذي يتضمن اسم جهة رسمية أو شخصية عامة داخل اسمه (مثل حسابات المعجبين أو الأخبار) يُصنَّف «ليس حسابًا رسميًا» أو «مشبوه» بحسب الأدلة.</li>
+<li>لقطة الشاشة لصفحة حساب تُفحص الآن كحساب، لا كرسالة.</li>
+<li>توسيع سجل المواقع الإخبارية المعروفة (إماراتية وعربية ودولية) بعد التحقق من مواقعها الرسمية.</li>
+<li>شاشة فحص جديدة بحلقة جسيمات خضراء تتوقف عند 100%، وزر «فحص آخر» يفرّغ الخانة جاهزةً لفحص جديد.</li>
+<li>تحسينات من ملاحظات المختبرين: حقل الجوال يقبل الأرقام فقط، وروابط الشروط والخصوصية في شاشتي الترحيب وتسجيل الدخول، ولغة الجهاز لغةً افتراضية.</li>
 </ul>
 
 <h2 id="sec-ar">3. الخصوصية وحماية الخادم</h2>
 <ul>
-<li><b>تشفير من الجهاز:</b> بيانات الشريحة وصور الوجه تُشفَّر على هاتفك قبل الإرسال (AES-256-GCM)، فوق اتصال HTTPS.</li>
-<li><b>لا تخزين لأي صورة هوية:</b> الصور وبيانات الشريحة تُعالَج في ذاكرة الخادم لحظة الفحص ثم تُهمل.</li>
-<li><b>سجل تدقيق بلا بيانات شخصية:</b> يحفظ رموز النتائج فقط، دون اسم أو رقم وثيقة أو صورة، ويُحذف بعد سنة.</li>
-<li><b>حدود استخدام:</b> حد يومي لكل حساب لمنع إساءة الاستخدام.</li>
+<li><b>لا تخزين لأي صورة هوية:</b> لا يقرأ التطبيق شرائح الهوية ولا يطلب صورة وجه، ولا يخزّن صور وثائق.</li>
+<li><b>فحص الروابط على الخادم:</b> يُفتح الرابط بأمان من الخادم للتحقق من وجهته، دون إرسال بياناتك الشخصية.</li>
 </ul>
 <p class="m">التفاصيل في <a href="/privacy">سياسة الخصوصية</a>.</p>
 
 <h2 id="limits-ar">4. ما يجب أن تعرفه (الحدود)</h2>
 <ul>
 <li>فحص الوثائق أداة مساعدة، ولا يغني عن التحقق لدى الجهة المُصدِرة.</li>
-<li>التحقق من الشريحة لا يكشف نسخها إلى شريحة أخرى؛ هذا مخطط لمرحلة لاحقة.</li>
-<li>التأكد من الحضور يصدّ الصور الثابتة، ولا يكشف الأقنعة المتقنة.</li>
-<li>قراءة بطاقة الهوية الإماراتية بهذا المعيار غير مؤكدة بعد؛ إن لم تُقرأ تظهر رسالة واضحة بدل نتيجة خاطئة.</li>
 <li>الربط المباشر مع منصات التحقق الحكومية مخطط لمرحلة لاحقة بعد الموافقات الرسمية.</li>
 </ul>
 </article>
 
 <article data-l="en" dir="ltr">
 <h1>What's new in YAQIZ</h1>
-<p class="m">15 December 2026 · <span class="tag">Next release</span> These features arrive with the next app version on iOS and Android, once both stores have approved it.</p>
+<p class="m">21 December 2026 · <span class="tag">Next release</span> These features arrive with the next app version on iOS and Android, once both stores have approved it.</p>
 <nav class="toc m"><a href="#doc-en">Official document check</a><a href="#verdict-en">More consistent verdicts</a><a href="#sec-en">Privacy and security</a><a href="#limits-en">Limits</a></nav>
 
 <h2 id="doc-en">1. Official document check (new)</h2>
@@ -113,29 +99,14 @@ nav.toc a{margin-inline-end:14px}
 <h3>a. QR code on digital documents</h3>
 <p>Scan the QR code on a digital document and YAQIZ confirms it really leads to an official verification platform such as UAE Verify, the notary public, the Ministry of Foreign Affairs, the Federal Authority for Identity and Citizenship or UAE PASS. If it leads to a site imitating an official platform, YAQIZ warns you.</p>
 
-<h3>b. Passport or ID chip</h3>
-<p>E-passports carry a chip signed by the issuing state. Your phone reads the chip over NFC after you enter the document details as printed, and the YAQIZ server then checks three things:</p>
-<ul>
-<li>The chip data and photo have not been changed since signing.</li>
-<li>The state's signature over the data is valid.</li>
-<li>The signing certificate was issued by that state's official root authority, using the international trust list published by the German Federal Office for Information Security.</li>
-</ul>
-<p>The result is one of four: <b>Genuine</b> (all three passed), <b>Issuer unconfirmed</b> (the data is intact but the state's root is not available to us; this does not mean it is forged), <b>Altered</b>, or <b>Invalid</b>.</p>
-<div class="box"><b>How to read the chip:</b>
-<ul>
-<li>iPhone: iPhone 7 or later. Nothing to switch on; reading works straight away.</li>
-<li>Android: a phone with NFC, with NFC turned on in Settings.</li>
-<li>Hold the top of the phone on the passport photo page (or on the card) and keep still until "Read complete" appears.</li>
-</ul></div>
+<h3>b. Powers of attorney and certificates</h3>
 
-<h3>c. Face match with presence check</h3>
-<p>After reading the chip you can match the holder's face with the photo stored on it: a front-facing photo, then one with a slight turn, so YAQIZ can confirm a live person is in front of the camera rather than a still picture, then compare the face with the chip photo. The comparison runs on YAQIZ's own server with two open-source models, and each attempt uses a single-use token valid for five minutes.</p>
-
-<h3>d. Powers of attorney and certificates</h3>
 <ul>
 <li><b>Powers of attorney:</b> YAQIZ takes you to the notary's official search page to verify by number, and warns you not to rely on a QR code alone for a power of attorney.</li>
 <li><b>Attested academic and birth certificates:</b> step-by-step guidance to the official verification and attestation platforms.</li>
 </ul>
+
+<p class="box"><b>Note:</b> YAQIZ does not read passport or ID chips and does not ask for a photo of your face. Document check relies on QR codes, links and official verification platforms.</p>
 
 <h2 id="verdict-en">2. More accurate, consistent verdicts in every check</h2>
 <ul>
@@ -143,23 +114,24 @@ nav.toc a{margin-inline-end:14px}
 <li>When several warning signs appear together the verdict becomes "Suspicious" instead of "Unknown"; when they are not enough, a caution note shows with its reasons.</li>
 <li>Detection of investment-scam pages that promise quick or fixed profits.</li>
 <li>Sharper recognition of brand and organisation names in text, so an ordinary word is not counted as impersonation.</li>
+<li><b>Public figures' accounts:</b> an account is treated as official only when a verified official website that points to its owner confirms it; otherwise a neutral note says the person is a known public figure but the account is not confirmed as official, and look-alike detection stays on.</li>
+<li>An account that embeds an official body's or public figure's name in its own (such as fan or news accounts) is labelled "not an official account" or "Suspicious", depending on the evidence.</li>
+<li>A screenshot of an account page is now checked as an account, not as a message.</li>
+<li>A wider registry of well-known news sites (UAE, Arab and international), added after verifying their official websites.</li>
+<li>A new scan screen with a green particle ring that stops at 100%, and "Check another" now clears the box ready for a new check.</li>
+<li>Improvements from tester feedback: the mobile field accepts digits only, Terms and Privacy links on the welcome and sign-in screens, and the device language as the default.</li>
 </ul>
 
 <h2 id="sec-en">3. Privacy and server protection</h2>
 <ul>
-<li><b>Encrypted on your device:</b> chip data and face photos are encrypted on your phone before sending (AES-256-GCM), over HTTPS.</li>
-<li><b>No ID images stored:</b> photos and chip data are processed in server memory only for the moment of the check, then discarded.</li>
-<li><b>Audit log without personal data:</b> result codes only, no name, document number or photo, deleted after one year.</li>
-<li><b>Usage limits:</b> a daily limit per account to prevent abuse.</li>
+<li><b>No ID images stored:</b> the app does not read ID chips, does not ask for a face photo and does not store document images.</li>
+<li><b>Link checks on the server:</b> a link is opened safely from the server to verify where it leads, without sending your personal data.</li>
 </ul>
 <p class="m">Details in the <a href="/privacy">Privacy Policy</a>.</p>
 
 <h2 id="limits-en">4. Good to know (limits)</h2>
 <ul>
 <li>Document check is an aid; it does not replace verification with the issuing authority.</li>
-<li>Chip verification does not detect a chip copied to another chip; this is planned for a later stage.</li>
-<li>The presence check stops still photos but not sophisticated masks.</li>
-<li>Reading the UAE Emirates ID with this standard is not yet confirmed; if it cannot be read, a clear message appears instead of a wrong result.</li>
 <li>Direct connection to government verification platforms is planned for a later stage, after official approvals.</li>
 </ul>
 </article>
