@@ -114,7 +114,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <section id="features"><div class="w"><h2 id="fh"></h2><div class="feat" id="feat"></div></div></section>
 <section id="plans" class="alt"><div class="w"><h2 id="plh"></h2><p id="plp" class="sub"></p><div class="feat" id="plf"></div><p id="pln" class="sub" style="margin-top:14px"></p></div></section>
 <section id="limits"><div class="w two"><div class="lim"><h2 id="lh"></h2><p id="lp"></p></div><div class="road"><h2 id="rh"></h2><span id="r1"></span><span id="r2"></span><a href="/updates" style="display:inline-block;margin-top:10px;font-weight:700">التحديثات الجديدة بالتفصيل · What's new in detail ←</a></div></div></section>
-<footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div style="margin-top:10px"><a href="/privacy" style="color:inherit">سياسة الخصوصية · Privacy Policy</a> · <a href="/updates" style="color:inherit">التحديثات الجديدة · What's new</a> · <a href="#" id="b2bLink" style="color:inherit">يقِظ للشركات والبنوك · YAQIZ for Business</a></div></div></footer>
+<footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div style="margin-top:10px"><a href="/privacy" style="color:inherit">سياسة الخصوصية · Privacy Policy</a> · <a href="/updates" style="color:inherit">التحديثات الجديدة · What's new</a> · <a href="/business" id="b2bLink" style="color:inherit">يقِظ للشركات والبنوك · YAQIZ for Business</a></div></div></footer>
 <div class="ov" id="b2bOv"><div class="card" id="b2bCard"></div></div>
 <script src="/webgate.js"></script>
 <script>
@@ -143,7 +143,6 @@ en:{h:"YAQIZ for Business & Banks",p:"The same scam-check your users already tru
 function renderB2B(L){const t=B2B[L]||B2B.en;
  $('b2bCard').innerHTML=`<h3>${t.h}</h3><p>${t.p}</p><ul>${t.items.map(i=>`<li><b>${i[0]}</b>${i[1]}</li>`).join('')}</ul><p class="hint">${t.n}</p><div class="row"><a class="btn block" href="mailto:support@theyaqiz.com?subject=${encodeURIComponent('YAQIZ B2B – '+t.h)}">${t.btn}</a><button type="button" class="btn o block" id="b2bClose">${t.close}</button></div>`;
  $('b2bClose').onclick=()=>$('b2bOv').classList.remove('show');}
-$('b2bLink').onclick=e=>{e.preventDefault();renderB2B(st.lang);$('b2bOv').classList.add('show');};
 $('b2bOv').onclick=e=>{if(e.target.id==='b2bOv')$('b2bOv').classList.remove('show');};
 function paint(){
  const L=st.lang,t=D.T[L]||D.T.en;
