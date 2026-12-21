@@ -18,6 +18,7 @@ const WR_KEY = (process.env.WEBRISK_API_KEY || '').trim();        // optional: G
 const UH_KEY = (process.env.URLHAUS_AUTH_KEY || '').trim();         // optional: free abuse.ch Auth-Key for URLhaus (required by abuse.ch since 2025)
 const WR_MONTH_CAP = +(process.env.YAQIZ_WR_MONTH_CAP || 90000);   // hard stop below the free tier so it can never bill
 const GATE = require('./gate.js');
+const SEO = require('./seo.js');
 const WEB_FREE = Math.min(10, Math.max(1, +(process.env.WEB_FREE_PER_DAY || 3)));      /* free web checks per visitor (IP) per day */
 const WEB_GATE = GATE.createGate({ free: WEB_FREE, secret: (process.env.WEB_PASS_SECRET || '').trim() });  /* WEB_PASS_SECRET signs web passes only: it is unrelated to the mobile app's keys (those live on yaqiz-api) */
 const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim(), TURNSTILE_SITEKEY = (process.env.TURNSTILE_SITEKEY || '').trim();  /* Cloudflare Turnstile; both unset = captcha off */
@@ -793,13 +794,27 @@ async function ttsApi(req, res){
 }
 
 const WEB_CHECKER_FILES = new Set(['/engine.js', '/registry.js', '/jsQR.js', '/jsQR.LICENSE.txt', '/i18n-x.js']);
+function moved(res, to){ res.writeHead(301, {...SEC, Location:to, 'Cache-Control':'public, max-age=3600'}); res.end(); }
+const pageCache = new Map();
+function sendPage(res, name, render){
+  const key = name + '|' + res.req.url.split('?')[0];
+  let body = pageCache.get(key);
+  if (!body){
+    try { body = render(fs.readFileSync(path.join(PUB, name), 'utf8')); } catch(e){ console.error('page', name, e && e.message); return send(res, 500, 'Server error'); }
+    if (pageCache.size < 100) pageCache.set(key, body);
+  }
+  send(res, 200, body, {'Content-Type':TYPES['.html'], 'Cache-Control':'no-cache'});
+}
 function serveStatic(req, res){
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch(e){ return send(res, 400, 'Bad request'); }
   if (p.includes('\0')) return send(res, 400, 'Bad request');
   /* Home page = the YAQIZ2 landing page; the web checker + Ask Yaqiz stay at /?app=1 (any query string, e.g. ?demo=ask or a share link, still opens the checker) */
   /* info-only site: the home page is always the YAQIZ info page; the old web checker (index.html and its scripts) is not served */
-  if (p === '/' || p === '/index.html') p = '/about.html';
+  if (p === '/about.html' || p === '/about') return moved(res, '/');
+  if (p.length > 1 && p.endsWith('/') && SEO.LANGS.includes(p.slice(1, -1))) return moved(res, p.slice(0, -1));
+  if (p === '/index.html') p = '/';
+  if (p === '/' || SEO.LANGS.includes(p.slice(1))) return sendPage(res, 'about.html', h => SEO.renderHome(h, p.slice(1)));
   if (WEB_CHECKER_FILES.has(p)) return send(res, 404, 'Not found');
   if (p === '/privacy') p = '/privacy.html';
   if (p === '/business') p = '/business.html';   // «يقِظ للشركات والمؤسسات»: صفحة B2B بلا أسعار منشورة
@@ -825,12 +840,9 @@ function serveStatic(req, res){
       fs.createReadStream(f, {start:a, end:z}).pipe(res);
     });
   }
+  if (['/privacy.html', '/updates.html', '/business.html'].includes(p)) return sendPage(res, p.slice(1), SEO.addSocial);
   fs.readFile(f, (err, data) => {
-    if (err){
-      // SPA fallback
-      return fs.readFile(path.join(PUB, 'index.html'), (e2, d2) => e2 ? send(res, 404, 'Not found') :
-        send(res, 200, d2, {'Content-Type':TYPES['.html'],'Cache-Control':'no-cache'}));
-    }
+    if (err) return send(res, 404, 'Not found', {'X-Robots-Tag':'noindex'});   /* real 404: never a soft one, never the old checker */
     const ext = path.extname(f);
     const cache = (ext === '.html' || ext === '.js' || ext === '.json' || ext === '.webmanifest') ? 'no-cache' : 'public, max-age=604800';
     send(res, 200, data, {'Content-Type':TYPES[ext] || 'application/octet-stream','Cache-Control':cache});
@@ -910,6 +922,7 @@ function route(req, res){
     return analyze(req, res).catch(e => { console.error('analyze', e && e.message); json(res, 500, { error:'server' }); });
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
+  if (String(req.headers.host || '').toLowerCase() === 'theyaqiz.com') return moved(res, SEO.ORIGIN + req.url.replace(/^\/+/, '/'));
   serveStatic(req, res);
 }
 if (typeof module !== 'undefined') module.exports = { CHAT_DL, withDl, cleanChat, maskNums, CHAT_SYS, ttsLang, GG_VOICES, refreshWatch, hostFacts, TEL_LINE };

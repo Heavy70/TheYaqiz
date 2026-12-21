@@ -126,6 +126,7 @@ const $=id=>document.getElementById(id);
 let st={cc:'AE',lang:'ar',i:0};
 try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';const m={'Asia/Dubai':'AE','Asia/Riyadh':'SA','Asia/Kuwait':'KW','Asia/Qatar':'QA','Asia/Bahrain':'BH','Asia/Muscat':'OM','Asia/Amman':'JO','Africa/Cairo':'EG','Asia/Karachi':'PK','Asia/Kolkata':'IN','Asia/Tehran':'IR','Europe/Istanbul':'TR','Asia/Jakarta':'ID','Asia/Shanghai':'CN','Europe/Paris':'FR','Europe/Berlin':'DE','Europe/Madrid':'ES','America/Sao_Paulo':'BR','Europe/Lisbon':'PT','Europe/Moscow':'RU','Africa/Casablanca':'MA','Africa/Tunis':'TN','Africa/Algiers':'DZ','Asia/Baghdad':'IQ','Asia/Beirut':'LB','Europe/London':'GB','America/New_York':'US'};
 const reg=((navigator.language||'').split('-')[1]||'').toUpperCase();const c=D.LM[reg]?reg:(m[tz]||'AE');st.cc=D.LM[c]?c:'AE';st.lang=D.LM[st.cc];}catch(e){}
+const urlLang=location.pathname.slice(1);if(D.T[urlLang])st.lang=urlLang;   /* /en, /fr … are fixed-language pages */
 const PL={ar:{h:"الاشتراكات",p:"الفحص الأساسي على جهازك مجاني دائمًا. الاشتراك يفتح الفحص الحي الأدق (بحث مباشر على الويب) ورصيدًا دوريًا لاستخدامه. الأسعار بالدرهم الإماراتي للإمارات.",f:[["مجاني","الفحص الأساسي على جهازك بلا حدود وبلا اشتراك."],["شهري — 22.99 درهم","30 نقطة رصيد كل شهر، تكفي نحو 5 فحوص حية."],["سنوي — 199.99 درهم","30 نقطة كل 3 أشهر، نحو 5 فحوص حية في كل مرة."],["عائلي — 389.99 درهم في السنة","60 نقطة كل 3 أشهر، نحو 10 فحوص حية في كل مرة، لأفراد الأسرة."]],n:"الفحص الحي يكلّف 6 نقاط، والمساعد 2، والصوت 3. وإن نفد رصيدك تشتري حزمة نقاط: 100 نقطة بـ21.99 درهم، 300 بـ54.99، 800 بـ134.99. خارج الإمارات تظهر الأسعار بعملتك في المتجر. التطبيق قيد الاختبار، وقد تتغير الأسعار عند الإطلاق."},en:{h:"Plans",p:"The basic on-device check is always free. A subscription unlocks the more accurate live check (a real web search) and a recurring credit balance to use it. Prices are in UAE dirhams for the UAE.",f:[["Free","The basic on-device check, unlimited, no subscription."],["Monthly — AED 22.99","30 credits every month, about 5 live checks."],["Yearly — AED 199.99","30 credits every 3 months, about 5 live checks each time."],["Family — AED 389.99 a year","60 credits every 3 months, about 10 live checks each time, for your household."]],n:"A live check costs 6 credits, the assistant 2, voice 3. If you run out you can buy a credit pack: 100 credits for AED 21.99, 300 for AED 54.99, 800 for AED 134.99. Outside the UAE the store shows prices in your currency. The app is in testing, and prices may change at launch."}};
 function renderPlans(L){const t=PL[L]||PL.en;$('plh').textContent=t.h;$('plp').textContent=t.p;$('pln').textContent=t.n;$('plf').innerHTML=t.f.map(f=>`<div><u></u><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');}
 const B2B={ar:{h:"يقِظ للشركات والبنوك",p:"نقدّم فحص الاحتيال الذي يستخدمه الأفراد كخدمة لجهتك، بثلاثة نماذج حسب حجمك واحتياجك:",
@@ -147,7 +148,7 @@ $('b2bOv').onclick=e=>{if(e.target.id==='b2bOv')$('b2bOv').classList.remove('sho
 function paint(){
  const L=st.lang,t=D.T[L]||D.T.en;
  document.documentElement.lang=L;document.documentElement.dir=RTL[L]?'rtl':'ltr';
- $('brand').textContent=L==='ar'?'يقِظ':'YAQIZ';document.title=(L==='ar'?'يقِظ':'YAQIZ')+' – '+t.h1;
+ $('brand').textContent=L==='ar'?'يقِظ':'YAQIZ';document.title=(window.YQT&&window.YQT[L])||(L==='ar'?'يقِظ':'YAQIZ')+' – '+t.h1;
  ['n1','n2','n3','n4','bd','h1','ld','cta','pm','vb','pw','s1','s2','s3','dh','dp','hh','a1','a2','b1','b2','c1','c2','fh','ah','ap','lh','lp','rh','r1','r2','fo','dv'].forEach(k=>$(k).textContent=t[k]);
  $('gen').textContent=t.gen;$('lgi').textContent=t.lg;$('cinp').placeholder=t.c_ph;$('send').textContent=t.c_send;$('mic').title=$('mic').ariaLabel=t.c_mic;$('spk').title=$('spk').ariaLabel=t.c_spk;if(window.chatDraw)chatDraw();$('talk').textContent=t.talk;
  let dn=null;try{dn=new Intl.DisplayNames([L,'en'],{type:'region'})}catch(e){}
@@ -161,7 +162,7 @@ function paint(){
  $('reqH').textContent=t.reqH||D.T.en.reqH;$('reqP').textContent=t.req||D.T.en.req;
  renderPlans(L);
 }
-document.addEventListener('change',e=>{if(e.target.id==='cc'){st.cc=e.target.value;st.lang=D.LM[st.cc];paint()}else if(e.target.id==='lg'){st.lang=e.target.value;paint()}});
+document.addEventListener('change',e=>{if(e.target.id==='cc'){st.cc=e.target.value;st.lang=D.LM[st.cc];paint();history.replaceState(null,'','/'+st.lang)}else if(e.target.id==='lg'){st.lang=e.target.value;paint();history.replaceState(null,'','/'+st.lang)}});
 document.addEventListener('click',e=>{const b=e.target.closest('.case');if(b){st.i=+b.dataset.k;paint()}});
 paint();
 
