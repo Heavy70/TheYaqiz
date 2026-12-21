@@ -16,7 +16,7 @@ srv.stdout.once('data', async () => {
       ok(!/noindex/.test(r.b), l + ' indexable');
       JSON.parse(r.b.match(/application\/ld\+json">(.*?)<\/script>/)[1]);
     }
-    for (const p of ['/privacy', '/updates', '/business', '/traffic-fine-scam']) ok((await get(p)).b.includes('og:title'), p + ' social');
+    for (const p of ['/privacy', '/updates', '/business', '/traffic-fine-scam', '/emirates-post-fee-scam', '/emirates-post-address-scam', '/emirates-post-email-whatsapp-scam', '/articles']) ok((await get(p)).b.includes('og:title'), p + ' social');
     ok((await get('/nope')).s === 404, '404');
     ok((await get('/about.html')).s === 301, 'about 301');
     const a = await get('/en?x=1', 'theyaqiz.com'); ok(a.s === 301 && a.h.location === 'https://www.theyaqiz.com/en?x=1', 'apex 301');
