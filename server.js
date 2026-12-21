@@ -802,6 +802,7 @@ function serveStatic(req, res){
   if (p === '/' || p === '/index.html') p = '/about.html';
   if (WEB_CHECKER_FILES.has(p)) return send(res, 404, 'Not found');
   if (p === '/privacy') p = '/privacy.html';
+  if (p === '/business') p = '/business.html';   // «يقِظ للشركات والمؤسسات»: صفحة B2B بلا أسعار منشورة
   if (p === '/updates') p = '/updates.html';   // «التحديثات الجديدة»: صفحة مستقلة لمميزات الإصدارات
   if (p.startsWith('/verify/')) p = '/verify.html';   // «ختم يقِظ»: صفحة تحقّق عامة، التحقّق الفعلي عبر fetch من الصفحة نفسها
   const f = path.normalize(path.join(PUB, p));
