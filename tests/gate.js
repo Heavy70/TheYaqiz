@@ -34,7 +34,7 @@ const { createGate, verifyTurnstile } = require('../gate.js');
   const fs = require('fs'), pub = f => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
   const idx = pub('index.html'), abt = pub('about.html'), wg = pub('webgate.js');
   assert(/<script src="\/webgate\.js"><\/script>[\s\S]*WebGate\.init\(\);[^\n]*\napplyLang\(\);/.test(idx), 'index loads webgate.js and initialises it before the first paint');
-  assert(/<script src="\/webgate\.js"><\/script>/.test(abt) && /WebGate\.landing\(/.test(abt) && /id="compare"/.test(abt) && /id="wgHero"/.test(abt), 'landing page: hero badges, comparison table');
+  assert(/<script src="\/webgate\.js"><\/script>/.test(abt) && /WebGate\.landing\(/.test(abt) && !/id="compare"/.test(abt) && /id="wgHero"/.test(abt), 'landing page: hero badges, no web-vs-app table');
   assert(!/rel="manifest"/.test(idx) && !/rel="manifest"/.test(abt) && !fs.existsSync(path.join(__dirname, '..', 'public', 'manifest.webmanifest')), 'no web app manifest (not installable)');
   assert(!/serviceWorker\.register/.test(idx) && !/serviceWorker\.register/.test(abt), 'no service worker registration');
   assert(!/apps\.apple\.com|play\.google\.com|itunes\.apple\.com/.test(idx + abt + wg), 'no store links');
