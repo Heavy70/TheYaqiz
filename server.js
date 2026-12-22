@@ -818,6 +818,7 @@ function serveStatic(req, res){
   if (WEB_CHECKER_FILES.has(p)) return send(res, 404, 'Not found');
   if (p === '/privacy') p = '/privacy.html';
   if (p === '/business') p = '/business.html';   // «يقِظ للشركات والمؤسسات»: صفحة B2B بلا أسعار منشورة
+  if (p === '/business-demo') p = '/business-demo.html';   // نموذج توضيحي للوحة الإدارة وواجهة API (ببيانات غير حقيقية)
   if (p === '/updates') p = '/updates.html';   // «التحديثات الجديدة»: صفحة مستقلة لمميزات الإصدارات
   if (p === '/traffic-fine-scam') p = '/traffic-fine-scam.html';
   if (/^\/(emirates-post-(fee|address|email-whatsapp)-scam|articles|(whatsapp|romance)-scam-messages)$/.test(p)) p += '.html';
