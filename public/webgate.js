@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  /* ---------- strings (Arabic, English; every other language falls back to English) ---------- */
+  /* ---------- strings (all site languages; missing keys fall back to English) ---------- */
   var S = {
     ar: {
       soon: 'قريبًا', badgeAria: '{s} — قريبًا',
@@ -22,13 +22,7 @@
       lock1: 'سجل البلاغات السابقة وتفاصيل الجهة المرسلة', lock2: 'تحليل الروابط المخفية والتصيّد (Deep Link & Phishing)', lock3: 'ملف أدلة جاهز وقنوات إبلاغ موثّقة',
       bnT: 'تطبيق يقِظ: افحص قبل أن تضغط', bnS: 'قريبًا على App Store وGoogle Play', close: 'إغلاق',
       promoT: 'شارك وافحص من هاتفك', promoD: 'شارك الرسالة أو الرابط من أي تطبيق إلى يقِظ فيفحصه فورًا. الويب للتجربة فقط.',
-      heroD: 'على هاتفك: شارك الرسالة من أي تطبيق إلى يقِظ فيفحصها فورًا. ولا يقرأ رسائلك تلقائيًا.',
-      cmpH: 'الويب أم التطبيق؟', cmpCap: 'مقارنة بين فحص الويب وتطبيق يقِظ', cmpF: 'الميزة', cmpW: 'الويب', cmpA: 'التطبيق',
-      r1: 'طريقة الفحص', w1: 'نسخ ولصق يدوي', a1: 'مشاركة من أي تطبيق أو مسح رمز QR',
-      r2: 'عدد الفحوصات', w2: '{n} فحوصات مجانية يوميًا', a2: 'غير محدود',
-      r3: 'تفاصيل النتيجة', w3: 'النتيجة الأساسية فقط', a3: 'كاملة: الجهة المرسلة والروابط المخفية والبلاغات السابقة',
-      r4: 'التنبيهات', w4: 'غير متوفرة', a4: 'تنبيه قريبك بموافقتك (خطة «أسرة»)',
-      r5: 'بعد النتيجة', w5: 'متابعة يدوية', a5: 'ملف أدلة وبلاغ لقناة موثّقة حيث تتوفر'
+      heroD: 'على هاتفك: شارك الرسالة من أي تطبيق إلى يقِظ فيفحصها فورًا. ولا يقرأ رسائلك تلقائيًا.'
     },
     en: {
       soon: 'Coming soon', badgeAria: '{s} — Coming soon',
@@ -42,15 +36,10 @@
       lock1: 'Past scam reports and sender details', lock2: 'Hidden-link and phishing deep analysis', lock3: 'Ready evidence file and verified reporting channels',
       bnT: 'Yaqiz app: check before you tap', bnS: 'Coming soon to the App Store and Google Play', close: 'Close',
       promoT: 'Share and check on your phone', promoD: 'Share a message or link from any app to Yaqiz and it checks it at once. The web is for trials only.',
-      heroD: 'On your phone: share a message from any app to Yaqiz and it checks it at once. It does not read your messages automatically.',
-      cmpH: 'Web or app?', cmpCap: 'Web check compared with the Yaqiz app', cmpF: 'Feature', cmpW: 'Web', cmpA: 'App',
-      r1: 'How it checks', w1: 'Manual copy and paste', a1: 'Share from any app or scan a QR code',
-      r2: 'Number of checks', w2: '{n} free checks a day', a2: 'Unlimited',
-      r3: 'Result detail', w3: 'Basic verdict only', a3: 'Full: sender, hidden links and past reports',
-      r4: 'Alerts', w4: 'Not available', a4: 'Alerts your relative, with your consent (Family plan)',
-      r5: 'After the result', w5: 'Manual follow-up', a5: 'Evidence file and a report to a verified channel where available'
+      heroD: 'On your phone: share a message from any app to Yaqiz and it checks it at once. It does not read your messages automatically.'
     }
   };
+  Object.assign(S, {"fr": {"soon": "Bientôt", "badgeAria": "{s} — Bientôt", "macNote": "Remarque : sur les Mac avec puce Apple, l'application Yaqiz nécessite macOS 27 ou ultérieur.", "bnT": "Application Yaqiz : vérifiez avant de toucher", "bnS": "Bientôt sur l'App Store et Google Play", "close": "Fermer", "heroD": "Sur votre téléphone : partagez un message depuis n'importe quelle application vers Yaqiz, qui le vérifie aussitôt. Il ne lit pas vos messages automatiquement."}, "es": {"soon": "Próximamente", "badgeAria": "{s} — Próximamente", "macNote": "Nota: en los Mac con chip de Apple, la app Yaqiz requiere macOS 27 o posterior.", "bnT": "App Yaqiz: compruebe antes de tocar", "bnS": "Próximamente en App Store y Google Play", "close": "Cerrar", "heroD": "En su teléfono: comparta un mensaje desde cualquier app con Yaqiz y lo comprobará al instante. No lee sus mensajes automáticamente."}, "pt": {"soon": "Em breve", "badgeAria": "{s} — Em breve", "macNote": "Nota: em Macs com chip da Apple, o app Yaqiz requer macOS 27 ou posterior.", "bnT": "App Yaqiz: verifique antes de tocar", "bnS": "Em breve na App Store e no Google Play", "close": "Fechar", "heroD": "No seu celular: compartilhe uma mensagem de qualquer app com o Yaqiz e ele verifica na hora. Ele não lê suas mensagens automaticamente."}, "ru": {"soon": "Скоро", "badgeAria": "{s} — Скоро", "macNote": "Примечание: на Mac с процессорами Apple приложению Yaqiz нужна macOS 27 или новее.", "bnT": "Приложение Yaqiz: проверьте, прежде чем нажать", "bnS": "Скоро в App Store и Google Play", "close": "Закрыть", "heroD": "На телефоне: поделитесь сообщением из любого приложения с Yaqiz, и он сразу его проверит. Ваши сообщения он сам не читает."}, "tr": {"soon": "Yakında", "badgeAria": "{s} — Yakında", "macNote": "Not: Apple işlemcili Mac'lerde Yaqiz uygulaması macOS 27 veya sonrasını gerektirir.", "bnT": "Yaqiz uygulaması: dokunmadan önce kontrol edin", "bnS": "Yakında App Store ve Google Play'de", "close": "Kapat", "heroD": "Telefonunuzda: herhangi bir uygulamadan mesajı Yaqiz ile paylaşın, hemen kontrol etsin. Mesajlarınızı otomatik olarak okumaz."}, "fa": {"soon": "به‌زودی", "badgeAria": "{s} — به‌زودی", "macNote": "توجه: روی مک‌های دارای تراشه Apple، برنامه یقِظ به macOS 27 یا بالاتر نیاز دارد.", "bnT": "برنامه یقِظ: پیش از لمس بررسی کنید", "bnS": "به‌زودی در App Store و Google Play", "close": "بستن", "heroD": "روی گوشی: پیام را از هر برنامه‌ای با یقِظ به اشتراک بگذارید تا فوراً بررسی شود. پیام‌هایتان را خودکار نمی‌خواند."}, "ur": {"soon": "جلد آ رہا ہے", "badgeAria": "{s} — جلد آ رہا ہے", "macNote": "نوٹ: Apple چِپ والے میک پر یقِظ ایپ کو macOS 27 یا بعد کا ورژن درکار ہے۔", "bnT": "یقِظ ایپ: دبانے سے پہلے جانچیں", "bnS": "جلد App Store اور Google Play پر", "close": "بند کریں", "heroD": "آپ کے فون پر: کسی بھی ایپ سے پیغام یقِظ کو شیئر کریں، وہ فوراً جانچے گا۔ یہ آپ کے پیغامات خود بخود نہیں پڑھتا۔"}, "hi": {"soon": "जल्द आ रहा है", "badgeAria": "{s} — जल्द आ रहा है", "macNote": "ध्यान दें: Apple चिप वाले Mac पर Yaqiz ऐप के लिए macOS 27 या नया संस्करण चाहिए।", "bnT": "Yaqiz ऐप: टैप करने से पहले जाँचें", "bnS": "जल्द App Store और Google Play पर", "close": "बंद करें", "heroD": "आपके फ़ोन पर: किसी भी ऐप से संदेश Yaqiz को साझा करें, वह तुरंत जाँच करेगा। यह आपके संदेश अपने-आप नहीं पढ़ता।"}, "id": {"soon": "Segera hadir", "badgeAria": "{s} — Segera hadir", "macNote": "Catatan: pada Mac dengan chip Apple, aplikasi Yaqiz memerlukan macOS 27 atau lebih baru.", "bnT": "Aplikasi Yaqiz: periksa sebelum mengetuk", "bnS": "Segera hadir di App Store dan Google Play", "close": "Tutup", "heroD": "Di ponsel Anda: bagikan pesan dari aplikasi apa pun ke Yaqiz dan langsung diperiksa. Yaqiz tidak membaca pesan Anda secara otomatis."}, "zh": {"soon": "即将上线", "badgeAria": "{s} — 即将上线", "macNote": "注意:在搭载 Apple 芯片的 Mac 上,Yaqiz 应用需要 macOS 27 或更高版本。", "bnT": "Yaqiz 应用:点击前先检查", "bnS": "即将登陆 App Store 和 Google Play", "close": "关闭", "heroD": "在手机上:从任何应用将消息分享给 Yaqiz,即可立即检查。它不会自动读取您的消息。"}, "de": {"soon": "Demnächst", "badgeAria": "{s} — Demnächst", "macNote": "Hinweis: Auf Macs mit Apple-Chip erfordert die Yaqiz-App macOS 27 oder neuer.", "bnT": "Yaqiz-App: erst prüfen, dann tippen", "bnS": "Demnächst im App Store und bei Google Play", "close": "Schließen", "heroD": "Auf dem Handy: Teilen Sie eine Nachricht aus jeder App mit Yaqiz, und sie wird sofort geprüft. Ihre Nachrichten liest die App nicht automatisch."}});
   var getLang = function () { return document.documentElement.lang || 'en'; };
   function s(k, v) {
     var l = getLang(), d = S[l] || S.en, x = d[k] != null ? d[k] : S.en[k];
@@ -119,15 +108,6 @@
       ['lock1', 'lock2', 'lock3'].map(function (k) { return '<li><span class="wg-ic">' + ICON_LOCK + '</span><span dir="auto">' + esc(s(k)) + '</span><i class="wg-blur" aria-hidden="true"></i></li>'; }).join('') +
       '</ul>' + badges() + '</div>';
   }
-  function compareHtml(free) {
-    var rows = [1, 2, 3, 4, 5].map(function (i) {
-      return '<tr><th scope="row" dir="auto">' + esc(s('r' + i)) + '</th><td class="web" dir="auto">' + esc(s('w' + i, { n: free })) + '</td><td class="app" dir="auto">' + esc(s('a' + i)) + '</td></tr>';
-    }).join('');
-    return '<div class="w"><h2 dir="auto">' + esc(s('cmpH')) + '</h2><div class="wg-cmp-wrap"><table class="wg-cmp"><caption class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + esc(s('cmpCap')) + '</caption>' +
-      '<thead><tr><th scope="col">' + esc(s('cmpF')) + '</th><th scope="col">' + esc(s('cmpW')) + '</th><th scope="col">' + esc(s('cmpA')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div style="margin-top:16px">' + badges() + macNote() + '</div></div>';
-  }
-
   /* smart banner: phone browsers only, top level only (not inside the landing page's checker frame); informational, there is no store link yet */
   function banner() {
     var old = document.getElementById('wg-banner');
@@ -352,17 +332,14 @@
     refresh();
   }
 
-  /* landing page: hero badges, comparison table, phone banner */
+  /* landing page: hero badges, phone banner */
   function landing(opts) {
     getLang = opts.lang; injectCss();
     function paint() {
       var h = document.getElementById('wgHero');
       if (h) h.innerHTML = '<p dir="auto">' + esc(s('heroD')) + '</p>' + badges() + macNote();
-      var c = document.getElementById('compare');
-      if (c) c.innerHTML = compareHtml(cfg.free);
       banner();
     }
-    loadCfg().then(paint);
     paint();
     return paint;
   }
