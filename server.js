@@ -820,7 +820,7 @@ function serveStatic(req, res){
   if (p === '/business') p = '/business.html';   // «يقِظ للشركات والمؤسسات»: صفحة B2B بلا أسعار منشورة
   if (p === '/updates') p = '/updates.html';   // «التحديثات الجديدة»: صفحة مستقلة لمميزات الإصدارات
   if (p === '/traffic-fine-scam') p = '/traffic-fine-scam.html';
-  if (/^\/(emirates-post-(fee|address|email-whatsapp)-scam|articles)$/.test(p)) p += '.html';
+  if (/^\/(emirates-post-(fee|address|email-whatsapp)-scam|articles|(whatsapp|romance)-scam-messages)$/.test(p)) p += '.html';
   if (p.startsWith('/verify/')) p = '/verify.html';   // «ختم يقِظ»: صفحة تحقّق عامة، التحقّق الفعلي عبر fetch من الصفحة نفسها
   const f = path.normalize(path.join(PUB, p));
   if (f !== PUB && !f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
@@ -842,7 +842,7 @@ function serveStatic(req, res){
       fs.createReadStream(f, {start:a, end:z}).pipe(res);
     });
   }
-  if (['/privacy.html', '/updates.html', '/business.html', '/traffic-fine-scam.html', '/emirates-post-fee-scam.html', '/emirates-post-address-scam.html', '/emirates-post-email-whatsapp-scam.html', '/articles.html'].includes(p)) return sendPage(res, p.slice(1), SEO.addSocial);
+  if (['/privacy.html', '/updates.html', '/business.html', '/traffic-fine-scam.html', '/emirates-post-fee-scam.html', '/emirates-post-address-scam.html', '/emirates-post-email-whatsapp-scam.html', '/articles.html', '/whatsapp-scam-messages.html', '/romance-scam-messages.html'].includes(p)) return sendPage(res, p.slice(1), SEO.addSocial);
   fs.readFile(f, (err, data) => {
     if (err) return send(res, 404, 'Not found', {'X-Robots-Tag':'noindex'});   /* real 404: never a soft one, never the old checker */
     const ext = path.extname(f);
