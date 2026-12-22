@@ -16,7 +16,7 @@ srv.stdout.once('data', async () => {
       ok(!/noindex/.test(r.b), l + ' indexable');
       JSON.parse(r.b.match(/application\/ld\+json">(.*?)<\/script>/)[1]);
     }
-    for (const p of ['/privacy', '/updates', '/business', '/traffic-fine-scam', '/emirates-post-fee-scam', '/emirates-post-address-scam', '/emirates-post-email-whatsapp-scam', '/articles', '/whatsapp-scam-messages', '/romance-scam-messages']) ok((await get(p)).b.includes('og:title'), p + ' social');
+    for (const p of ['/privacy', '/updates', '/business', '/traffic-fine-scam', '/salik-scam-message', '/fake-job-offer-scam', '/emirates-post-fee-scam', '/emirates-post-address-scam', '/emirates-post-email-whatsapp-scam', '/articles', '/whatsapp-scam-messages', '/romance-scam-messages']) ok((await get(p)).b.includes('og:title'), p + ' social');
     ok((await get('/business-demo')).s === 200, 'business demo');
     ok((await get('/nope')).s === 404, '404');
     ok((await get('/about.html')).s === 301, 'about 301');
