@@ -95,7 +95,8 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 @media(max-width:860px){.hero .w{grid-template-columns:1fr;gap:36px;padding-top:36px;padding-bottom:96px}.hero h1{font-size:26px}.phone{width:260px}.demo,.ask,.two{grid-template-columns:1fr}.steps,.feat{grid-template-columns:1fr 1fr}.links{display:none}}
 @media(max-width:600px){.w{padding:0 16px}.nav .w{gap:8px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}.brand{font-size:18px}.bar{display:contents}.brand{order:1}.bar #back{order:2}.bar select{order:3;flex:1 1 45%;max-width:none;min-width:0;width:45%}.hero h1{font-size:30px}.hero p{font-size:16px}.stats b{font-size:26px}.stats span{font-size:12px}.stats .c{padding:14px 6px}section{padding-top:52px;scroll-margin-top:110px}.alt{padding:48px 0;margin-top:52px}h2{font-size:24px}.steps,.feat{grid-template-columns:1fr}.ask{padding:20px}.msgs{height:280px}footer{margin-top:52px}}
 </style>
-<style>.hv{justify-self:center;width:auto;max-width:100%;text-align:center}.hv video{height:min(520px,calc(100vh - 230px));width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:24px;background:#0a1a2a;box-shadow:0 24px 60px #0008;border:2px solid #4A5666}.hb{display:flex;gap:10px;justify-content:center;margin-top:14px}.hb .btn{min-width:100px}</style><style>.wg-hero{margin:14px 0 0;min-height:166px}@media(max-width:600px){.wg-hero{min-height:191px}}#diff .iosn{background:#fff;border-color:var(--line);color:var(--ink)}#wg-banner{min-height:52px;box-sizing:border-box}</style>
+<style>.hv{justify-self:center;width:auto;max-width:100%;text-align:center}.hv video{height:min(520px,calc(100vh - 230px));width:calc(min(520px,100vh - 230px)*9/16);max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:24px;background:#0a1a2a;box-shadow:0 24px 60px #0008;border:2px solid #4A5666}.hb{display:flex;gap:10px;justify-content:center;margin-top:14px}.hb .btn{min-width:100px}</style><style>.wg-hero{margin:14px 0 0;min-height:166px}@media(max-width:600px){.wg-hero{min-height:191px}}#diff .iosn{background:#fff;border-color:var(--line);color:var(--ink)}#wg-banner{min-height:52px;box-sizing:border-box}</style>
+<style>html.lg-wait body{visibility:hidden}</style><script>if(location.pathname==='/'){document.documentElement.classList.add('lg-wait');setTimeout(function(){document.documentElement.classList.remove('lg-wait')},3000)}</script>
 </head>
 <body>
 <script>if(self===top&&/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent))try{if(sessionStorage.getItem('wgBn')!=='1'){var s=document.createElement('div');s.id='wg-banner';s.style.height='52px';document.body.appendChild(s)}}catch(e){}</script>
@@ -104,6 +105,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <div class="bar">
 <label for="cc" class="sr">Country</label><select id="cc"></select>
 <label for="lg" class="sr">Language</label><select id="lg"></select></div></div></div>
+<main>
 <div class="hero"><div class="w"><div class="tx"><div class="hd"><img class="per" src="/persona.jpg" alt="Yaqiz" width="72" height="72"><span class="tag" id="bd"></span></div><h1 id="h1"></h1><div id="gen"></div><p id="ld"></p>
 <div class="cta"><a class="btn" href="#how" id="cta"></a></div><div class="wg-hero" id="wgHero"></div></div>
 <div class="hv"><video id="pv" controls playsinline preload="none" poster="/promo-poster.jpg" src="/promo.mp4"></video><div class="hb"><button class="btn" type="button" id="vAr">العربية</button><button class="btn" type="button" id="vEn">English</button></div><div hidden><div id="pm"></div><div id="vb"></div><div id="pw"></div></div></div></div></div></div>
@@ -116,6 +118,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <section id="features"><div class="w"><h2 id="fh"></h2><div class="feat" id="feat"></div></div></section>
 <section id="plans" class="alt"><div class="w"><h2 id="plh"></h2><p id="plp" class="sub"></p><div class="feat" id="plf"></div><p id="pln" class="sub" style="margin-top:14px"></p></div></section>
 <section id="limits"><div class="w two"><div class="lim"><h2 id="lh"></h2><p id="lp"></p></div><div class="road"><h2 id="rh"></h2><span id="r1"></span><span id="r2"></span><a href="/updates" style="display:inline-block;margin-top:10px;font-weight:700">التحديثات الجديدة بالتفصيل · What's new in detail ←</a></div></div></section>
+</main>
 <footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div style="margin-top:10px"><a href="/articles" style="color:inherit">مقالات التوعية · Scam articles</a> · <a href="/privacy" style="color:inherit">سياسة الخصوصية · Privacy Policy</a> · <a href="/updates" style="color:inherit">التحديثات الجديدة · What's new</a> · <a href="/business" id="b2bLink" style="color:inherit">يقِظ للشركات والبنوك · YAQIZ for Business</a></div></div></footer>
 <div class="ov" id="b2bOv"><div class="card" id="b2bCard"></div></div>
 <script src="/webgate.js"></script>
@@ -227,6 +230,7 @@ draw();
 /* ===== no installable web app: the old offline worker removes itself; the apps are shown as Coming soon (webgate.js) ===== */
 if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}}
 const wgPaint=WebGate.landing({lang:()=>st.lang});
+document.documentElement.classList.remove('lg-wait');
 $('lg').addEventListener('change',()=>setTimeout(wgPaint,0));$('cc').addEventListener('change',()=>setTimeout(wgPaint,0));
 
 (function(){var v=document.getElementById('pv');if(!v)return;

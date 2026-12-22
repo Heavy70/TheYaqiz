@@ -51,7 +51,7 @@ function renderHome(src, lang){
   const head = `<title>${esc(title)}</title>\n<link rel="canonical" href="${url}">\n<meta name="description" content="${esc(desc)}">\n<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">\n${alternates}\n${social(title, desc, url, L)}\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n<script>window.YQT=${JSON.stringify(titles)}</script>`;
   h = h.replace(/<title>[\s\S]*?<\/title>\s*<link rel="canonical"[^>]*>\s*<meta name="description"[^>]*>/, () => head);
   h = h.replace(/<html lang="ar" dir="rtl">/, `<html lang="${L}" dir="${RTL[L] ? 'rtl' : 'ltr'}">`);
-  const langNav = `<nav aria-label="Languages" style="width:100%;font-size:13px">${LANGS.map(l => `<a href="/${l}" hreflang="${l}" lang="${l}" style="color:#D5D9E1;margin-inline-end:12px">${NAMES[l]}</a>`).join('')}</nav>`;
+  const langNav = `<nav aria-label="Languages" style="width:100%;font-size:13px;background:#0F1D2B">${LANGS.map(l => `<a href="/${l}" hreflang="${l}" lang="${l}" style="display:inline-block;padding:6px 2px;color:#D5D9E1;margin-inline-end:12px">${NAMES[l]}</a>`).join('')}</nav>`;
   return h.replace('</div></footer>', () => langNav + '</div></footer>');
 }
 
