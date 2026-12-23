@@ -129,6 +129,19 @@ article{border:2px solid transparent!important;background:linear-gradient(var(--
 .b2bcard::after{content:"\2190";color:#f7e08a;font-size:14px}html[dir=ltr] .b2bcard::after{content:"\2192"}
 .b2bcard:hover{filter:brightness(1.15)}
 @media(max-width:420px){.b2bcard{gap:0 8px;padding:7px 14px!important}.b2bcard span{padding-inline-start:8px;font-size:11.5px!important}.b2bcard b{font-size:13px!important}}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap">
+<style id="footer-cards">.fcards,.flang{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.flang{gap:8px;margin-top:6px}
+footer .fb,footer .fc{width:100%;text-align:center;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif}
+footer .fb{font-size:25px;font-weight:700;line-height:1.6;background:linear-gradient(115deg,#c9a032,#f7e08a 30%,#fff8d0 50%,#f7e08a 70%,#c9a032);-webkit-background-clip:text;background-clip:text;color:transparent}
+footer .fc{font-size:13px;line-height:2.1;color:#e3e7ee;margin-bottom:6px}
+@media(max-width:600px){footer .fb{font-size:20px}footer .fc{font-size:12px}}
+footer .fcards a,footer .flang a{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#fff;border:2px solid transparent;border-radius:12px;
+background:linear-gradient(160deg,#2b4a68,#15283a 45%,#0b1621) padding-box,linear-gradient(115deg,#8a6a1f,#f7e08a 20%,#c9a032 35%,#fff8d0 50%,#c9a032 65%,#f7e08a 80%,#8a6a1f) border-box;background-size:100% 100%,250% 100%;box-shadow:inset 0 2px 0 #ffffff33,0 3px 0 #050c13,0 0 9px rgba(247,224,138,.35);animation:goldshine 3.5s linear infinite}
+footer .fcards a{flex-direction:column;line-height:1.5;padding:8px 18px;font-size:13.5px;font-weight:600;min-height:40px}footer .flang a{padding:5px 12px;font-size:13px;min-width:84px}
+footer .fcards a:hover,footer .flang a:hover{filter:brightness(1.2)}footer .flang a[aria-current]{color:#f7e08a}
+footer .fcards small{font-size:11.5px;font-weight:400;color:#f7e08a}
+@media(max-width:600px){footer .fcards a{flex:0 1 calc(50% - 5px)}footer .flang a{flex:0 1 calc(33.333% - 6px);min-width:0}}
+@media(prefers-reduced-motion:reduce){footer .fcards a,footer .flang a{animation:none}}</style>
 </head>
 <body>
 <script>if(self===top&&/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent))try{if(sessionStorage.getItem('wgBn')!=='1'){var s=document.createElement('div');s.id='wg-banner';s.style.height='52px';document.body.appendChild(s)}}catch(e){}</script>
@@ -151,7 +164,7 @@ article{border:2px solid transparent!important;background:linear-gradient(var(--
 <section id="plans" class="alt"><div class="w"><h2 id="plh"></h2><p id="plp" class="sub"></p><div class="feat" id="plf"></div><p id="pln" class="sub" style="margin-top:14px"></p></div></section>
 <section id="limits"><div class="w two"><div class="lim"><h2 id="lh"></h2><p id="lp"></p></div><div class="road"><h2 id="rh"></h2><span id="r1"></span><span id="r2"></span><a href="/updates" style="display:inline-block;margin-top:10px;font-weight:700">التحديثات الجديدة بالتفصيل · What's new in detail ←</a></div></div></section>
 </main>
-<footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div style="margin-top:10px"><a href="/articles" style="color:inherit">مقالات التوعية · Scam articles</a> · <a href="/privacy" style="color:inherit">سياسة الخصوصية · Privacy Policy</a> · <a href="/updates" style="color:inherit">التحديثات الجديدة · What's new</a> · <a href="https://www.youtube.com/@khaldoonAbdalhadi" target="_blank" rel="noopener" style="color:inherit">YouTube</a></div></div></footer>
+<footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div class="fcards"><a href="/articles">مقالات التوعية<small lang="en">Scam articles</small></a><a href="/privacy">سياسة الخصوصية<small lang="en">Privacy Policy</small></a><a href="/updates">التحديثات الجديدة<small lang="en">What's new</small></a><a href="https://www.youtube.com/@khaldoonAbdalhadi" target="_blank" rel="noopener">YouTube</a></div></div></footer>
 <div class="ov" id="b2bOv"><div class="card" id="b2bCard"></div></div>
 <script src="/webgate.js"></script>
 <script>
