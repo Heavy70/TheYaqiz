@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار: هل تكتشف رسالة الاحتيال؟ · Can you spot the scam? — YAQIZ</title>
+<link rel="canonical" href="https://www.theyaqiz.com/scam-quiz">
+<meta name="description" content="ثماني رسائل، فكم تكتشف منها؟ اختبار قصير مجاني · Eight messages, how many scams can you spot? A free short quiz">
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#5b6572;--ac:#0b6b4f;--bd:#dfe3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1317;--card:#171d23;--tx:#e8ecf0;--mut:#9aa6b2;--ac:#4cc79b;--bd:#27303a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.75 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:20px 16px 56px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header a.b{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;font-weight:700}
+header img{width:36px;height:36px;border-radius:8px}
+.sw button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+article{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 22px 22px;margin-top:18px}
+h1{font-size:1.6rem;margin:.8em 0 .2em}h2{font-size:1.15rem;margin:1.6em 0 .3em;color:var(--ac)}
+p,li{margin:.4em 0}ul{padding-inline-start:1.3em}
+.m{color:var(--mut);font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.6em 0}
+th,td{border:1px solid var(--bd);padding:8px 10px;vertical-align:top;text-align:start}th{background:var(--bg)}
+a{color:var(--ac)}
+[data-l]{display:none}html[lang=ar] [data-l=ar],html[lang=en] [data-l=en]{display:block}
+
+.tag{display:inline-block;background:var(--ac);color:#fff;border-radius:999px;padding:1px 12px;font-size:.85rem;margin-inline-end:6px}
+.box{border:1px solid var(--bd);border-radius:12px;padding:10px 16px;margin:.8em 0;background:var(--bg)}
+h3{font-size:1.02rem;margin:1.1em 0 .2em}
+nav.toc a{margin-inline-end:14px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="site-font">html{font-size:15px}body,button,input,select,textarea{font-family:Tajawal,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}body{font-size:15px;line-height:1.7}h1,h2,h3,.ov .card h3{font-family:Tajawal,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}h1,.hero h1{font-size:22.5px;line-height:1.7}h2,.lim h2,.road h2{font-size:17.25px;line-height:1.7}h3,.steps h3,.feat h3,.c h3{font-size:15px}html[lang=ur] :is(body,button,input,select,textarea,h1,h2,h3),html[lang=fa] :is(body,button,input,select,textarea,h1,h2,h3){font-family:"IBM Plex Sans Arabic",Tajawal,system-ui,sans-serif}</style>
+<style>.q{font-size:1.05rem;white-space:pre-line}.btns{display:flex;gap:10px;flex-wrap:wrap;margin:.8em 0}.btns button,.btns a{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.btns .p{background:var(--ac);border-color:var(--ac);color:#fff}</style>
+</head>
+<body>
+<div class="w">
+<header>
+<a class="b" href="/"><img src="/icon-192.png" alt="">YAQIZ · يقِظ</a>
+<div class="sw"><button id="bar" aria-pressed="true">العربية</button> <button id="ben" aria-pressed="false">English</button></div>
+</header>
+
+<article id="quiz" aria-live="polite"><noscript><p>يحتاج الاختبار إلى تفعيل JavaScript · This quiz needs JavaScript.</p></noscript></article>
+</div>
+<script>
+(function(){
+/* [scam?, ar message, en message, ar reason, en reason] */
+var Q=[
+[1,'رسالة: «طردك محجوز. ادفع 3.5 درهم رسوم إعادة التوصيل خلال 24 ساعة: emirates-post.parcel-pay.example»','SMS: "Your parcel is held. Pay a AED 3.5 redelivery fee within 24 hours: emirates-post.parcel-pay.example"','رابط لا يتبع الجهة، ومهلة تستعجلك، ومبلغ صغير لأخذ بيانات بطاقتك.','The link does not belong to the sender named, it rushes you, and the small fee is a way to get your card details.'],
+[0,'رسالة من مصرفك: «رمز التحقق 000000 لعملية طلبتَها الآن. لا تشاركه مع أحد».','Bank SMS: "Your code is 000000 for the payment you just started. Do not share it with anyone."','طلبتَ العملية بنفسك، ولا رابط، ولا أحد يطلب منك الرمز. لو وصلك رمز لم تطلبه فاتصل بمصرفك.','You started the payment yourself, there is no link and nobody asks for the code. If a code arrives that you did not ask for, call your bank.'],
+[1,'اتصال: «أنا من البنك، حسابك سيُجمَّد. اقرأ لي الرمز الذي وصلك الآن».','Phone call: "I am from your bank and your account will be frozen. Read me the code you just received."','لا يطلب البنك رمز التحقق. أنهِ المكالمة واتصل بالرقم المطبوع على بطاقتك.','A bank does not ask for your code. Hang up and call the number on your card.'],
+[1,'واتساب: «وظيفة من البيت براتب 700 درهم يوميًا للإعجاب بمقاطع. ادفع 100 درهم لتفعيل حسابك».','WhatsApp: "Work from home, AED 700 a day for liking videos. Pay AED 100 to activate your account."','ربح كبير مقابل عمل تافه، ودفعٌ مقدَّم للحصول على وظيفة.','High pay for trivial work, and you are asked to pay to get the job.'],
+[0,'رسالة من عيادتك التي حجزت فيها: «تذكير: موعدك غدًا 10:00. للتعديل اتصل بنا على رقمنا المعتاد».','SMS from a clinic you booked: "Reminder: your appointment is tomorrow at 10:00. To change it, call us on our usual number."','تذكير بموعد تعرفه، بلا رابط ولا طلب مال أو بيانات.','It reminds you of a booking you made, with no link and no request for money or data.'],
+[1,'رسالة: «مخالفة مرورية غير مدفوعة. ادفع اليوم بخصم 50% وإلا أُوقفت رخصتك: traffic-fines.example»','SMS: "Unpaid traffic fine. Pay today with 50% off or your licence will be suspended: traffic-fines.example"','تهديد مع خصم مغرٍ ورابط غير رسمي. تحقق من المخالفات من التطبيق الرسمي بنفسك.','A threat, a tempting discount and an unofficial link. Check fines yourself in the official app.'],
+[1,'واتساب من رقم جديد: «أمي هذا رقمي الجديد، تعطل هاتفي. حوّلي لي 2000 درهم الآن ولا تتصلي».','WhatsApp from a new number: "Mum, this is my new number, my phone broke. Send me AED 2000 now and do not call."','رقم جديد واستعجال ومنع من الاتصال. اتصل بالرقم القديم أو اسأل سؤالًا لا يعرفه غيره.','A new number, urgency and no calls. Ring the old number or ask something only they would know.'],
+[1,'رسالة: «ربحت سيارة! ادفع رسوم التسجيل لاستلام الجائزة».','SMS: "You won a car! Pay the registration fee to claim it."','لم تشارك في سحب، ويُطلب منك الدفع لتستلم جائزة.','You never entered a draw, and you are asked to pay to receive a prize.']
+];
+var U='https://www.theyaqiz.com/scam-quiz',box=document.getElementById('quiz'),lang='ar',i=0,score=0,pick=null;
+function T(a,e){return lang==='ar'?a:e}
+function el(t,x,c){var n=document.createElement(t);if(x)n.textContent=x;if(c)n.className=c;return n}
+function btn(x,f,c){var b=el('button',x,c);b.type='button';b.onclick=f;return b}
+function link(x,h,c){var a=el('a',x,c);a.href=h;a.target='_blank';a.rel='noopener';return a}
+function draw(){
+box.textContent='';var row=el('div','','btns');
+if(i<Q.length){
+var q=Q[i];
+box.appendChild(el('h1',T('هل تكتشف رسالة الاحتيال؟','Can you spot the scam?')));
+box.appendChild(el('p',T('السؤال ','Question ')+(i+1)+T(' من ',' of ')+Q.length,'m'));
+box.appendChild(el('div',T(q[1],q[2]),'box q'));
+if(pick===null){
+row.appendChild(btn(T('احتيال','Scam'),function(){answer(1)}));
+row.appendChild(btn(T('ليست احتيالًا','Not a scam'),function(){answer(0)}));
+box.appendChild(row);
+}else{
+box.appendChild(el('h2',pick===q[0]?T('إجابة صحيحة ✅','Correct ✅'):T('إجابة خاطئة ❌','Wrong ❌')));
+box.appendChild(el('p',T(q[3],q[4])));
+row.appendChild(btn(i+1<Q.length?T('التالي','Next'):T('اعرض النتيجة','Show my score'),function(){i++;pick=null;draw()},'p'));
+box.appendChild(row);
+}
+}else{
+var text=T('نتيجتي في اختبار «هل تكتشف رسالة الاحتيال؟»: '+score+' من '+Q.length+'. جرّب أنت: ','I scored '+score+' out of '+Q.length+' on the "Can you spot the scam?" quiz. Your turn: '),url=U+(lang==='en'?'#en':'');
+box.appendChild(el('h1',T('نتيجتك: ','Your score: ')+score+T(' من ',' of ')+Q.length));
+box.appendChild(el('p',score===Q.length?T('ممتاز! انقل الخبرة لأهلك.','Excellent! Pass it on to your family.'):T('القاعدة: لا تضغط ولا تدفع ولا تشارك رمزًا قبل التحقق من الجهة بنفسك.','Rule: do not tap, pay or share a code before checking with the organisation yourself.')));
+row.appendChild(link(T('شارك نتيجتي على واتساب','Share my score on WhatsApp'),'https://wa.me/?text='+encodeURIComponent(text+url),'p'));
+if(navigator.share)row.appendChild(btn(T('مشاركة أخرى','Share elsewhere'),function(){navigator.share({text:text,url:url}).catch(function(){})}));
+row.appendChild(btn(T('أعد الاختبار','Try again'),function(){i=0;score=0;pick=null;draw()}));
+box.appendChild(row);
+var p=el('p','','m'),a=el('a',T('مقالات التوعية','Scam awareness articles'));a.href='/articles'+(lang==='en'?'#en':'');p.appendChild(a);box.appendChild(p);
+}
+box.appendChild(el('p',T('الرسائل أمثلة تعليمية مؤلَّفة. اختبار توعوي من فريق يقِظ، وليس صادرًا عن جهة حكومية.','The messages are made-up examples. An awareness quiz by the Yaqiz team, not issued by any government body.'),'m'));
+}
+function answer(v){pick=v;if(v===Q[i][0])score++;draw()}
+var a=document.getElementById('bar'),e=document.getElementById('ben');
+function set(l){lang=l;var h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';a.setAttribute('aria-pressed',l==='ar');e.setAttribute('aria-pressed',l==='en');draw()}
+a.onclick=function(){set('ar')};e.onclick=function(){set('en')};
+set(location.hash==='#en'||!/^ar/i.test(navigator.language||'ar')?'en':'ar');
+})();
+</script>
+</body>
+</html>
