@@ -55,8 +55,16 @@ function renderHome(src, lang){
   return h.replace('</div></footer>', () => langNav + '</div></footer>');
 }
 
+/* every sub-page gets the same Back and Home buttons, added here once */
+const NAV = '<nav id="yq-nav" dir="rtl" style="position:sticky;top:0;z-index:99;display:flex;gap:10px;justify-content:center;padding:8px;background:#0F1D2B">'
+  + ['<a href="/" onclick="if(history.length>1){history.back();return false}"', '>رجوع · Back</a>', '<a href="/"', '>الرئيسية · Home</a>']
+    .map((x, i) => i % 2 ? ' style="color:#f7e08a;border:2px solid #c79a3d;border-radius:12px;padding:6px 18px;text-decoration:none;font-weight:700;background:#1b3146"' + x : x).join('')
+  + '</nav>';
+function addNav(src){ return src.includes('id="yq-nav"') ? src : src.replace(/<body[^>]*>/, m => m + '\n' + NAV); }
+
 /* sub-pages (privacy, updates, business): add social tags built from their own title/description/canonical */
-function addSocial(src){
+function addSocial(page){
+  const src = addNav(page);
   const g = re => (src.match(re) || [])[1];
   const title = g(/<title>([^<]*)<\/title>/), desc = g(/<meta name="description" content="([^"]*)"/), url = g(/<link rel="canonical" href="([^"]*)"/);
   if (!title || !desc || !url || src.includes('property="og:')) return src;

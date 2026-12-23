@@ -843,7 +843,7 @@ function serveStatic(req, res){
       fs.createReadStream(f, {start:a, end:z}).pipe(res);
     });
   }
-  if (['/privacy.html', '/updates.html', '/business.html', '/traffic-fine-scam.html', '/salik-scam-message.html', '/fake-job-offer-scam.html', '/scam-quiz.html', '/emirates-post-fee-scam.html', '/emirates-post-address-scam.html', '/emirates-post-email-whatsapp-scam.html', '/articles.html', '/whatsapp-scam-messages.html', '/romance-scam-messages.html'].includes(p)) return sendPage(res, p.slice(1), SEO.addSocial);
+  if (['/verify.html', '/business-demo.html', '/privacy.html', '/updates.html', '/business.html', '/traffic-fine-scam.html', '/salik-scam-message.html', '/fake-job-offer-scam.html', '/scam-quiz.html', '/emirates-post-fee-scam.html', '/emirates-post-address-scam.html', '/emirates-post-email-whatsapp-scam.html', '/articles.html', '/whatsapp-scam-messages.html', '/romance-scam-messages.html'].includes(p)) return sendPage(res, p.slice(1), SEO.addSocial);
   fs.readFile(f, (err, data) => {
     if (err) return send(res, 404, 'Not found', {'X-Robots-Tag':'noindex'});   /* real 404: never a soft one, never the old checker */
     const ext = path.extname(f);
