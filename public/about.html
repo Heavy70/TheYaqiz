@@ -99,6 +99,19 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <style>html.lg-wait body{visibility:hidden}</style><script>if(location.pathname==='/'){document.documentElement.classList.add('lg-wait');setTimeout(function(){document.documentElement.classList.remove('lg-wait')},3000)}</script>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style id="site-font">html{font-size:15px}body,button,input,select,textarea{font-family:Tajawal,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}body{font-size:15px;line-height:1.7}h1,h2,h3,.ov .card h3{font-family:Tajawal,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}h1,.hero h1{font-size:22.5px;line-height:1.7}h2,.lim h2,.road h2{font-size:17.25px;line-height:1.7}h3,.steps h3,.feat h3,.c h3{font-size:15px}html[lang=ur] :is(body,button,input,select,textarea,h1,h2,h3),html[lang=fa] :is(body,button,input,select,textarea,h1,h2,h3){font-family:"IBM Plex Sans Arabic",Tajawal,system-ui,sans-serif}</style>
+<style id="gold-cards">/* بطاقات بأسلوب methaqmarriage.com بلون يقِظ؛ أزرار الرأس بإطار ذهبي لامع */
+.b2bcard{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:640px;margin:18px auto 24px;padding:16px;text-align:center;color:#fff;text-decoration:none;border:2px solid #07111b;border-radius:18px;
+background:linear-gradient(160deg,#2b4a68 0%,#1b3146 30%,#0F1D2B 65%,#08121c 100%);
+box-shadow:inset 0 3px 0 #ffffff4d,inset 0 -4px 0 #0009,inset 3px 0 0 #ffffff24,inset -3px 0 0 #0005,0 6px 0 #050c13,0 14px 24px rgba(15,29,43,.35)}
+.b2bcard b{font-size:19px}.b2bcard span{font-size:14px;font-weight:600;color:#f7e08a}
+.b2bcard:active{transform:translateY(3px)}
+.nav .links{gap:8px}
+.nav .links a,.nav select,.nav .bar #back{border:2px solid transparent;border-radius:12px;color:#fff;
+background:linear-gradient(160deg,#2b4a68,#15283a 45%,#0b1621) padding-box,linear-gradient(115deg,#8a6a1f,#f7e08a 20%,#c9a032 35%,#fff8d0 50%,#c9a032 65%,#f7e08a 80%,#8a6a1f) border-box;
+background-size:100% 100%,250% 100%;box-shadow:inset 0 2px 0 #ffffff33,0 3px 0 #050c13,0 0 9px rgba(247,224,138,.45);animation:goldshine 3.5s linear infinite}
+@keyframes goldshine{from{background-position:0 0,0 0}to{background-position:0 0,250% 0}}
+@media(prefers-reduced-motion:reduce){.nav .links a,.nav select,.nav .bar #back{animation:none}}
+</style>
 </head>
 <body>
 <script>if(self===top&&/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent))try{if(sessionStorage.getItem('wgBn')!=='1'){var s=document.createElement('div');s.id='wg-banner';s.style.height='52px';document.body.appendChild(s)}}catch(e){}</script>
@@ -108,6 +121,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <label for="cc" class="sr">Country</label><select id="cc"></select>
 <label for="lg" class="sr">Language</label><select id="lg"></select></div></div></div>
 <main>
+<div class="w"><a class="b2bcard" id="b2bLink" href="/business"><b lang="ar" dir="rtl">يقِظ للشركات والبنوك</b><span lang="en" dir="ltr">YAQIZ for Business &amp; Banks</span></a></div>
 <div class="hero"><div class="w"><div class="tx"><div class="hd"><img class="per" src="/persona.jpg" alt="Yaqiz" width="72" height="72"><span class="tag" id="bd"></span></div><h1 id="h1"></h1><div id="gen"></div><p id="ld"></p>
 <div class="cta"><a class="btn" href="#how" id="cta"></a></div><div class="wg-hero" id="wgHero"></div></div>
 <div class="hv"><video id="pv" controls playsinline preload="none" poster="/promo-poster.jpg" src="/promo.mp4"></video><div class="hb"><button class="btn" type="button" id="vAr">العربية</button><button class="btn" type="button" id="vEn">English</button></div><div hidden><div id="pm"></div><div id="vb"></div><div id="pw"></div></div></div></div></div></div>
@@ -120,7 +134,7 @@ h2+.steps,h2+.feat,h2+iframe{margin-top:28px}
 <section id="plans" class="alt"><div class="w"><h2 id="plh"></h2><p id="plp" class="sub"></p><div class="feat" id="plf"></div><p id="pln" class="sub" style="margin-top:14px"></p></div></section>
 <section id="limits"><div class="w two"><div class="lim"><h2 id="lh"></h2><p id="lp"></p></div><div class="road"><h2 id="rh"></h2><span id="r1"></span><span id="r2"></span><a href="/updates" style="display:inline-block;margin-top:10px;font-weight:700">التحديثات الجديدة بالتفصيل · What's new in detail ←</a></div></div></section>
 </main>
-<footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div style="margin-top:10px"><a href="/articles" style="color:inherit">مقالات التوعية · Scam articles</a> · <a href="/privacy" style="color:inherit">سياسة الخصوصية · Privacy Policy</a> · <a href="/updates" style="color:inherit">التحديثات الجديدة · What's new</a> · <a href="/business" id="b2bLink" style="color:inherit">يقِظ للشركات والبنوك · YAQIZ for Business</a> · <a href="https://www.youtube.com/@khaldoonAbdalhadi" target="_blank" rel="noopener" style="color:inherit">YouTube</a></div></div></footer>
+<footer><div class="w"><b class="fb" id="fo"></b><div class="fc"><div id="dv"></div><div id="lgi"></div></div><div style="margin-top:10px"><a href="/articles" style="color:inherit">مقالات التوعية · Scam articles</a> · <a href="/privacy" style="color:inherit">سياسة الخصوصية · Privacy Policy</a> · <a href="/updates" style="color:inherit">التحديثات الجديدة · What's new</a> · <a href="https://www.youtube.com/@khaldoonAbdalhadi" target="_blank" rel="noopener" style="color:inherit">YouTube</a></div></div></footer>
 <div class="ov" id="b2bOv"><div class="card" id="b2bCard"></div></div>
 <script src="/webgate.js"></script>
 <script>
