@@ -894,8 +894,11 @@ async function gateApi(req, res){
   json(res, 200, { pass:g.pass, left:g.left });
 }
 const WEB_CHECKS_OFF = new Set(['/api/gate', '/api/analyze', '/api/domain', '/api/open', '/api/shot', '/api/watch']);
+/* robots.txt is only a request: AI crawlers and bulk copiers are refused here too. Search engines and link previews stay allowed. */
+const SCRAPER_UA = /GPTBot|ChatGPT-User|CCBot|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|Amazonbot|Diffbot|Omgilibot|scrapy|httrack|python-requests|python-urllib|aiohttp|Go-http-client/i;
 function route(req, res){
   const url = req.url.split('?')[0];
+  if (url !== '/robots.txt' && url !== '/api/health' && SCRAPER_UA.test(String(req.headers['user-agent'] || ''))) return send(res, 403, 'Forbidden');
   if (!pageOk(clientIp(req))) return send(res, 429, 'Too many requests', {'Retry-After':'60'});
   if (url.startsWith('/api/') && url !== '/api/health' && !apiAllowed(req)) return json(res, 403, { error:'forbidden' });
   if (url.startsWith('/api/') && !burstOk(clientIp(req))) return json(res, 429, { error:'limit' });
