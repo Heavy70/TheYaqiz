@@ -34,7 +34,7 @@ function renderHome(src, lang){
   const t = D.T[L], p = PL[L] || PL.en, [title, desc] = META[L], url = urlOf(lang);
   let h = src;
   const fill = (id, inner) => { h = h.replace(new RegExp(`(<(\\w+)\\b[^>]*\\bid="${id}"[^>]*>)(</\\2>)`), (m, a, tag, b) => a + inner + b); };
-  ['n1','n2','n3','n4','bd','h1','ld','cta','s1','s2','s3','dh','dp','hh','a1','a2','b1','b2','c1','c2','fh','ah','ap','lh','lp','rh','r1','r2','fo','dv','gen','xh','talk'].forEach(k => fill(k, esc(t[k] || '')));
+  ['n1','n2','n3','n4','bd','h1','ld','cta','s1','s2','s3','dh','dp','hh','a1','a2','b1','b2','c1','c2','fh','ah','ap','lh','lp','rh','r1','r2','dv','gen','xh','talk'].forEach(k => fill(k, esc(t[k] || '')));
   const cards = a => a.map(f => `<div><u></u><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join('');
   fill('brand', L === 'ar' ? 'يقِظ' : 'YAQIZ');
   fill('feat', cards(t.f)); fill('xf', cards(t.x)); fill('plf', cards(p.f));
