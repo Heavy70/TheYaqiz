@@ -623,7 +623,7 @@ async function shotApi(req, res){
 
 // ---- /api/chat: the Yaqiz assistant. Short, scoped, nothing stored; card-like numbers are masked before anything leaves. ----
 const CHAT_KB = `YAQIZ knowledge base (the only source for your answers):
-App: YAQIZ (Arabic name يقِظ) is an anti-scam app for iPhone, iPad and Android phones. It is in testing now and will be available on the App Store and Google Play; the website shows the store badges as "Coming soon". The website www.theyaqiz.com is an information page only: it does not check messages, links or numbers.
+App: YAQIZ (Arabic name يقِظ) is an anti-scam app for iPhone, iPad and Android phones. The Android app is published and available now on Google Play: https://play.google.com/store/apps/details?id=ae.yaqiz.app . The iPhone and iPad app is not on the App Store yet; the website shows it as "Coming soon". The website www.theyaqiz.com is an information page only: it does not check messages, links or numbers.
 What the app checks: messages (SMS, WhatsApp, email, ads), links, phone numbers, sender names, social accounts, screenshots and QR codes. It gives a clear verdict (official, trusted, unknown, suspicious) with the evidence behind it and advice on what to do.
 New in the next version: official document check (UAE first): scan the QR code of a digital document to confirm it leads to an official verification platform; guidance for powers of attorney (verify on the notary's official search page) and attested certificates. The app does not read passport or ID chips and does not ask for a face photo. Also: public-figure accounts are official only when a verified official site confirms them, accounts that embed an official name are flagged, and a wider registry of news sites. Full details: www.theyaqiz.com/updates
 Plans (UAE, in dirhams): the basic on-device check is always free and unlimited. A subscription unlocks the more accurate live check (a real web search) and a recurring credit balance: Monthly AED 22.99 (30 credits a month, about 5 live checks); Yearly AED 199.99 (30 credits every 3 months); Family AED 389.99 a year (60 credits every 3 months, for family members). A live check costs 6 credits, the assistant 2, a voice reply 3. Credit packs when the balance runs out: 100 credits AED 21.99, 300 AED 54.99, 800 AED 134.99. Outside the UAE the store shows prices in the user's currency. Subscriptions are bought and managed in the App Store or Google Play. Prices may change at launch.
@@ -728,14 +728,14 @@ async function chatApi(req, res){
 const CHAT_HANDOVER = /(دفعت|حوّلت|حولت|عطيته|عطيتهم|أعطيت|اعطيت|شاركت|أرسلت (له|لهم)? ?(الكود|الرمز|رقم البطاقة)|ثبّت|ثبت تطبيق|يهددني|يبتزني|paid|transferred|sent (him|them|the) money|gave (him|them|my)|shared (my|the) (code|otp|card|password)|installed|screen ?share|threaten|blackmail|ادائیگی کر دی|पैसे भेज|nagbayad|پرداخت کردم)/i;
 /* every reply ends with the download pointer: the site gives one answer, the app does the rest */
 const CHAT_DL = {
-  ar: 'للمزيد، نزّل تطبيق يقِظ حال توفره في App Store وGoogle Play.',
-  en: 'For more, download the YAQIZ app as soon as it is available on the App Store and Google Play.',
-  ur: 'مزید کے لیے، یقِظ ایپ App Store اور Google Play پر دستیاب ہوتے ہی ڈاؤن لوڈ کریں۔',
-  hi: 'अधिक जानकारी के लिए, YAQIZ ऐप App Store और Google Play पर उपलब्ध होते ही डाउनलोड करें।',
-  tl: 'Para sa higit pa, i-download ang YAQIZ app kapag available na ito sa App Store at Google Play.',
-  fa: 'برای اطلاعات بیشتر، اپ یقِظ را به محض عرضه در App Store و Google Play دانلود کنید.',
-  am: 'ለተጨማሪ፣ YAQIZ መተግበሪያ በApp Store እና Google Play ላይ እንደቀረበ ያውርዱ።',
-  lg: 'Okufuna ebisingawo, wanula app ya YAQIZ bw’eneeba ku App Store ne Google Play.' };
+  ar: 'للمزيد، نزّل تطبيق يقِظ من Google Play (وقريبًا على App Store): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  en: 'For more, download the YAQIZ app from Google Play (coming soon to the App Store): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  ur: 'مزید کے لیے، یقِظ ایپ Google Play سے ڈاؤن لوڈ کریں (جلد App Store پر): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  hi: 'अधिक जानकारी के लिए, YAQIZ ऐप Google Play से डाउनलोड करें (जल्द App Store पर): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  tl: 'Para sa higit pa, i-download ang YAQIZ app sa Google Play (malapit na sa App Store): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  fa: 'برای اطلاعات بیشتر، اپ یقِظ را از Google Play دانلود کنید (به‌زودی در App Store): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  am: 'ለተጨማሪ፣ YAQIZ መተግበሪያን ከGoogle Play ያውርዱ (በቅርቡ በApp Store): https://play.google.com/store/apps/details?id=ae.yaqiz.app',
+  lg: 'Okufuna ebisingawo, wanula app ya YAQIZ ku Google Play (ku App Store ejja mangu): https://play.google.com/store/apps/details?id=ae.yaqiz.app' };
 const withDl = (reply, lang) => reply + '\n\n' + (CHAT_DL[lang] || CHAT_DL.en);
 const CHAT_FALLBACK = {
   ar: 'ما قدرت أجاوب على هالسؤال الحين. إذا عندك مسج أو رابط أو رقم تشك فيه، افحصه في تطبيق يقِظ. وإذا تبا تبلّغ، كلّم أمان على 800 2626 أو أرسل مسج على 2828، وفي الخطر اتصل على 999.',
