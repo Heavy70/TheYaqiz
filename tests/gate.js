@@ -30,14 +30,15 @@ const { createGate, verifyTurnstile } = require('../gate.js');
   assert.strictEqual(await verifyTurnstile('sec', 'tok', '1.1.1.1', async () => ({ json: async () => ({ success: false }) })), false);
   assert.strictEqual(await verifyTurnstile('sec', 'tok', '1.1.1.1', async () => { throw new Error('net'); }), false, 'fails closed');
 
-  /* ---- client wiring: the gate is loaded, the app-like features are gone, store links are Coming soon ---- */
+  /* ---- client wiring: the gate is loaded, the app-like features are gone, Google Play is linked, iOS is Coming soon ---- */
   const fs = require('fs'), pub = f => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
   const idx = pub('index.html'), abt = pub('about.html'), wg = pub('webgate.js');
   assert(/<script src="\/webgate\.js"><\/script>[\s\S]*WebGate\.init\(\);[^\n]*\napplyLang\(\);/.test(idx), 'index loads webgate.js and initialises it before the first paint');
   assert(/<script src="\/webgate\.js"><\/script>/.test(abt) && /WebGate\.landing\(/.test(abt) && !/id="compare"/.test(abt) && /id="wgHero"/.test(abt), 'landing page: hero badges, no web-vs-app table');
   assert(!/rel="manifest"/.test(idx) && !/rel="manifest"/.test(abt) && !fs.existsSync(path.join(__dirname, '..', 'public', 'manifest.webmanifest')), 'no web app manifest (not installable)');
   assert(!/serviceWorker\.register/.test(idx) && !/serviceWorker\.register/.test(abt), 'no service worker registration');
-  assert(!/apps\.apple\.com|play\.google\.com|itunes\.apple\.com/.test(idx + abt + wg), 'no store links');
+  assert(wg.includes("https://play.google.com/store/apps/details?id=ae.yaqiz.app") && /playBadge\(\) \+ badge\('App Store'\)/.test(wg), 'Google Play badge links to the published app');
+  assert(!/apps\.apple\.com|itunes\.apple\.com/.test(idx + abt + wg), 'no App Store link yet');
   assert(/aria-label="' \+ esc\(s\('badgeAria'/.test(wg) && /قريبًا/.test(wg) && /Coming soon/.test(wg), 'Coming soon badges in Arabic and English');
   assert(/saveHist = function/.test(wg) && /loadWatch = function/.test(wg) && /m === 'img' \? 'msg'/.test(wg), 'history, live feed and screenshot mode are removed');
 
