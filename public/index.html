@@ -276,7 +276,7 @@ footer .dev b{color:var(--brand)}
 </svg>
 
 <div class="top">
-  <div class="askrow"><button type="button" class="askbtn hidden" id="askTop" data-go="chat"><img src="/persona.jpg" alt="" width="30" height="30"><span data-i18n="chatH"></span></button></div>
+  <div class="askrow"><button type="button" class="askbtn hidden" id="askTop" data-go="chat"><img src="/persona.jpg?v=2" alt="" width="30" height="30"><span data-i18n="chatH"></span></button></div>
   <div class="in">
     <img class="mark" src="logo-mark.png" alt="" width="72" height="72">
     <div><h1 class="display" data-i18n="appName"></h1><small data-i18n="tagline"></small></div>
@@ -1136,7 +1136,7 @@ function enableAi(){
 /* ===== Ask Yaqiz: assistant chat (in memory only; the server masks card-like numbers; only the last result's score/signals are sent as context, never the message text) ===== */
 let chatMsgs=[],chatBusy=false;
 /* the assistant's picture: the Yaqiz persona (a young Emirati man wearing the Yaqiz shield) */
-const AVATAR='<img src="/persona.jpg" alt="" width="52" height="52">';
+const AVATAR='<img src="/persona.jpg?v=2" alt="" width="52" height="52">';
 $('#chatAv').innerHTML=AVATAR;
 /* voice: the browser's own speech recognition (input) and speech synthesis (output); nothing is recorded or stored by Yaqiz */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS='speechSynthesis' in window;
