@@ -25,7 +25,7 @@ ok(/\/api\/chat/.test(srv) && /chat: !!CHAT_KEY/.test(srv), 'route and health fl
   if (m) ['ur', 'hi', 'tl', 'fa', 'am', 'lg'].forEach(l => ok(X[l] && X[l][m[2]], l + ' translation missing: ' + k));
 });
 ok(/not a police officer/.test(srv), 'assistant must never claim to be police or a government body');
-ok(/const AVATAR='<img src="\/persona\.jpg"/.test(html) && fs.existsSync(path.join(__dirname, '../public/persona.jpg')), 'assistant picture is the Yaqiz persona');
+ok(/const AVATAR='<img src="\/persona\.jpg(\?v=\d+)?"/.test(html) && fs.existsSync(path.join(__dirname, '../public/persona.jpg')), 'assistant picture is the Yaqiz persona');
 ok(/microphone=\(self\)/.test(srv), 'microphone must be allowed for the page (Permissions-Policy), camera stays blocked');
 ok(/camera=\(\)/.test(srv), 'camera stays blocked');
 ok(/SpeechRecognition/.test(html) && /speechSynthesis/.test(html) && /id="chatMic"/.test(html) && /id="chatSpk"/.test(html), 'voice input and spoken replies exist');
