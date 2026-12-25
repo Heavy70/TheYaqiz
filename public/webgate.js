@@ -40,9 +40,10 @@
     }
   };
   Object.assign(S, {"fr": {"soon": "Bientôt", "badgeAria": "{s} — Bientôt", "macNote": "Remarque : sur les Mac avec puce Apple, l'application Yaqiz nécessite macOS 27 ou ultérieur.", "bnT": "Application Yaqiz : vérifiez avant de toucher", "bnS": "Bientôt sur l'App Store et Google Play", "close": "Fermer", "heroD": "Sur votre téléphone : partagez un message depuis n'importe quelle application vers Yaqiz, qui le vérifie aussitôt. Il ne lit pas vos messages automatiquement."}, "es": {"soon": "Próximamente", "badgeAria": "{s} — Próximamente", "macNote": "Nota: en los Mac con chip de Apple, la app Yaqiz requiere macOS 27 o posterior.", "bnT": "App Yaqiz: compruebe antes de tocar", "bnS": "Próximamente en App Store y Google Play", "close": "Cerrar", "heroD": "En su teléfono: comparta un mensaje desde cualquier app con Yaqiz y lo comprobará al instante. No lee sus mensajes automáticamente."}, "pt": {"soon": "Em breve", "badgeAria": "{s} — Em breve", "macNote": "Nota: em Macs com chip da Apple, o app Yaqiz requer macOS 27 ou posterior.", "bnT": "App Yaqiz: verifique antes de tocar", "bnS": "Em breve na App Store e no Google Play", "close": "Fechar", "heroD": "No seu celular: compartilhe uma mensagem de qualquer app com o Yaqiz e ele verifica na hora. Ele não lê suas mensagens automaticamente."}, "ru": {"soon": "Скоро", "badgeAria": "{s} — Скоро", "macNote": "Примечание: на Mac с процессорами Apple приложению Yaqiz нужна macOS 27 или новее.", "bnT": "Приложение Yaqiz: проверьте, прежде чем нажать", "bnS": "Скоро в App Store и Google Play", "close": "Закрыть", "heroD": "На телефоне: поделитесь сообщением из любого приложения с Yaqiz, и он сразу его проверит. Ваши сообщения он сам не читает."}, "tr": {"soon": "Yakında", "badgeAria": "{s} — Yakında", "macNote": "Not: Apple işlemcili Mac'lerde Yaqiz uygulaması macOS 27 veya sonrasını gerektirir.", "bnT": "Yaqiz uygulaması: dokunmadan önce kontrol edin", "bnS": "Yakında App Store ve Google Play'de", "close": "Kapat", "heroD": "Telefonunuzda: herhangi bir uygulamadan mesajı Yaqiz ile paylaşın, hemen kontrol etsin. Mesajlarınızı otomatik olarak okumaz."}, "fa": {"soon": "به‌زودی", "badgeAria": "{s} — به‌زودی", "macNote": "توجه: روی مک‌های دارای تراشه Apple، برنامه یقِظ به macOS 27 یا بالاتر نیاز دارد.", "bnT": "برنامه یقِظ: پیش از لمس بررسی کنید", "bnS": "به‌زودی در App Store و Google Play", "close": "بستن", "heroD": "روی گوشی: پیام را از هر برنامه‌ای با یقِظ به اشتراک بگذارید تا فوراً بررسی شود. پیام‌هایتان را خودکار نمی‌خواند."}, "ur": {"soon": "جلد آ رہا ہے", "badgeAria": "{s} — جلد آ رہا ہے", "macNote": "نوٹ: Apple چِپ والے میک پر یقِظ ایپ کو macOS 27 یا بعد کا ورژن درکار ہے۔", "bnT": "یقِظ ایپ: دبانے سے پہلے جانچیں", "bnS": "جلد App Store اور Google Play پر", "close": "بند کریں", "heroD": "آپ کے فون پر: کسی بھی ایپ سے پیغام یقِظ کو شیئر کریں، وہ فوراً جانچے گا۔ یہ آپ کے پیغامات خود بخود نہیں پڑھتا۔"}, "hi": {"soon": "जल्द आ रहा है", "badgeAria": "{s} — जल्द आ रहा है", "macNote": "ध्यान दें: Apple चिप वाले Mac पर Yaqiz ऐप के लिए macOS 27 या नया संस्करण चाहिए।", "bnT": "Yaqiz ऐप: टैप करने से पहले जाँचें", "bnS": "जल्द App Store और Google Play पर", "close": "बंद करें", "heroD": "आपके फ़ोन पर: किसी भी ऐप से संदेश Yaqiz को साझा करें, वह तुरंत जाँच करेगा। यह आपके संदेश अपने-आप नहीं पढ़ता।"}, "id": {"soon": "Segera hadir", "badgeAria": "{s} — Segera hadir", "macNote": "Catatan: pada Mac dengan chip Apple, aplikasi Yaqiz memerlukan macOS 27 atau lebih baru.", "bnT": "Aplikasi Yaqiz: periksa sebelum mengetuk", "bnS": "Segera hadir di App Store dan Google Play", "close": "Tutup", "heroD": "Di ponsel Anda: bagikan pesan dari aplikasi apa pun ke Yaqiz dan langsung diperiksa. Yaqiz tidak membaca pesan Anda secara otomatis."}, "zh": {"soon": "即将上线", "badgeAria": "{s} — 即将上线", "macNote": "注意:在搭载 Apple 芯片的 Mac 上,Yaqiz 应用需要 macOS 27 或更高版本。", "bnT": "Yaqiz 应用:点击前先检查", "bnS": "即将登陆 App Store 和 Google Play", "close": "关闭", "heroD": "在手机上:从任何应用将消息分享给 Yaqiz,即可立即检查。它不会自动读取您的消息。"}, "de": {"soon": "Demnächst", "badgeAria": "{s} — Demnächst", "macNote": "Hinweis: Auf Macs mit Apple-Chip erfordert die Yaqiz-App macOS 27 oder neuer.", "bnT": "Yaqiz-App: erst prüfen, dann tippen", "bnS": "Demnächst im App Store und bei Google Play", "close": "Schließen", "heroD": "Auf dem Handy: Teilen Sie eine Nachricht aus jeder App mit Yaqiz, und sie wird sofort geprüft. Ihre Nachrichten liest die App nicht automatisch."}});
-  var PLAY_URL = 'https://play.google.com/store/apps/details?id=ae.yaqiz.app';
   var LIVE = {'ar': ["متوفر الآن", "متوفر الآن على Google Play، وقريبًا على App Store", "التطبيق متوفر الآن على Google Play. وتتجدد فحوصاتك المجانية على الويب غدًا."], 'en': ["Available now", "Available now on Google Play; coming soon to the App Store", "The app is available now on Google Play. Your free web checks renew tomorrow."], 'fr': ["Disponible", "Disponible sur Google Play ; bientôt sur l'App Store", null], 'es': ["Disponible", "Ya en Google Play; próximamente en App Store", null], 'pt': ["Disponível", "Já no Google Play; em breve na App Store", null], 'ru': ["Уже доступно", "Уже в Google Play; скоро в App Store", null], 'tr': ["Yayında", "Google Play'de yayında; yakında App Store'da", null], 'fa': ["اکنون موجود", "اکنون در Google Play؛ به‌زودی در App Store", null], 'ur': ["اب دستیاب", "اب Google Play پر دستیاب؛ جلد App Store پر", null], 'hi': ["अब उपलब्ध", "अब Google Play पर उपलब्ध; जल्द App Store पर", null], 'id': ["Sudah tersedia", "Sudah ada di Google Play; segera di App Store", null], 'zh': ["现已上线", "现已登陆 Google Play;即将登陆 App Store", null], 'de': ["Jetzt verfügbar", "Jetzt bei Google Play; demnächst im App Store", null]};
   Object.keys(LIVE).forEach(function (l) { if (S[l]) { S[l].now = LIVE[l][0]; S[l].bnS = LIVE[l][1]; if (LIVE[l][2]) S[l].limS = LIVE[l][2]; } });
+  var DL = { ar: 'ضغطات زر التنزيل', en: 'Download button clicks', fr: 'Clics sur le bouton de téléchargement', es: 'Clics en el botón de descarga', pt: 'Cliques no botão de download', ru: 'Нажатий на кнопку загрузки', tr: 'İndirme düğmesi tıklamaları', fa: 'کلیک‌های دکمه دانلود', ur: 'ڈاؤن لوڈ بٹن پر کلکس', hi: 'डाउनलोड बटन क्लिक', id: 'Klik tombol unduh', zh: '下载按钮点击次数', de: 'Klicks auf den Download-Button' };
+  var dlN = null;
   var getLang = function () { return document.documentElement.lang || 'en'; };
   function s(k, v) {
     var l = getLang(), d = S[l] || S.en, x = d[k] != null ? d[k] : S.en[k];
@@ -105,7 +106,7 @@
       '<span><small>' + esc(s('soon')) + '</small><b dir="ltr">' + esc(name) + '</b></span></span>';
   }
   function playBadge() {
-    return '<a class="wg-badge wg-live" href="' + PLAY_URL + '" target="_blank" rel="noopener" aria-label="' + esc(s('now')) + ' — Google Play">' + ICON_DL +
+    return '<a class="wg-badge wg-live" href="/get/android" target="_blank" rel="noopener" aria-label="' + esc(s('now')) + ' — Google Play">' + ICON_DL +
       '<span><small>' + esc(s('now')) + '</small><b dir="ltr">Google Play</b></span></a>';
   }
   function badges() { return '<div class="wg-badges">' + playBadge() + badge('App Store') + '</div>'; }
@@ -124,7 +125,7 @@
     if (self !== top || !/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)) return;
     try { if (sessionStorage.getItem('wgBn') === '1') return; } catch (e) {}
     var b = document.createElement('div'); b.id = 'wg-banner'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', s('bnT'));
-    b.innerHTML = '<div class="tx"><b dir="auto">' + esc(s('bnT')) + '</b><span dir="auto">' + esc(s('bnS')) + '</span></div>' + (/android/i.test(navigator.userAgent) ? '<a href="' + PLAY_URL + '" target="_blank" rel="noopener" style="color:#0F1D2B;font-weight:700;white-space:nowrap">Google Play</a>' : '') + '<button type="button" aria-label="' + esc(s('close')) + '">&times;</button>';
+    b.innerHTML = '<div class="tx"><b dir="auto">' + esc(s('bnT')) + '</b><span dir="auto">' + esc(s('bnS')) + '</span></div>' + (/android/i.test(navigator.userAgent) ? '<a href="/get/android" target="_blank" rel="noopener" style="color:#0F1D2B;font-weight:700;white-space:nowrap">Google Play</a>' : '') + '<button type="button" aria-label="' + esc(s('close')) + '">&times;</button>';
     b.querySelector('button').onclick = function () {
       try { sessionStorage.setItem('wgBn', '1'); } catch (e) {}
       b.remove(); document.documentElement.classList.remove('wg-bn');
@@ -343,12 +344,26 @@
   /* landing page: hero badges, phone banner */
   function landing(opts) {
     getLang = opts.lang; injectCss();
+    function count() {
+      var c = document.getElementById('wgDl');
+      if (!c || typeof dlN !== 'number') return;
+      var l = getLang();
+      c.textContent = (DL[l] || DL.en) + ': ' + dlN.toLocaleString('en-US');
+    }
+    function load() {
+      fetch('/api/downloads', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (j && typeof j.n === 'number') { dlN = j.n; count(); }
+      }).catch(function () {});
+    }
     function paint() {
       var h = document.getElementById('wgHero');
-      if (h) h.innerHTML = '<p dir="auto">' + esc(s('heroD')) + '</p>' + badges() + macNote();
+      if (h) h.innerHTML = '<p dir="auto">' + esc(s('heroD')) + '</p>' + badges() + '<div class="wg-mac" id="wgDl" dir="auto" aria-live="polite"></div>' + macNote();
+      count();
       banner();
     }
     paint();
+    load();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
     return paint;
   }
 
