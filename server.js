@@ -811,6 +811,27 @@ async function googleTts(text, l){
     return Buffer.from(j.audioContent, 'base64');
   } catch(e){ console.error('tts google', e.message); return null; }
 }
+/* The owner-chosen Arabic voice (ElevenLabs, the same as the app). Arabic only, capped per day per instance; any failure or a spent cap falls back to Google. */
+const EL_KEY = (process.env.ELEVENLABS_API_KEY || '').trim();
+const EL_VOICE = 'p465ehWtOOchVbu0heUh';
+const EL_CHARS_DAY = +(process.env.YAQIZ_ELEVEN_CHARS_DAY || 6000);
+let elDay = ttsDay(), elChars = 0, elDownUntil = 0;
+async function elevenTts(text, l){
+  if (!EL_KEY || l !== 'ar' || Date.now() < elDownUntil) return null;
+  if (elDay !== ttsDay()){ elDay = ttsDay(); elChars = 0; }
+  if (elChars + text.length > EL_CHARS_DAY) return null;
+  elChars += text.length;
+  try {
+    for (const model_id of ['eleven_v4', 'eleven_multilingual_v2']){
+      const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + EL_VOICE + '?output_format=mp3_44100_64', { method:'POST', headers:{ 'xi-api-key':EL_KEY, 'Content-Type':'application/json', Accept:'audio/mpeg' },
+        body:JSON.stringify({ text, model_id }), signal:AbortSignal.timeout(9000) });
+      if (r.ok) return Buffer.from(await r.arrayBuffer());
+      console.error('tts eleven upstream', r.status, model_id);
+      if (r.status === 401 || r.status === 429){ elDownUntil = Date.now() + 3600e3; break; }
+    }
+  } catch(e){ console.error('tts eleven', e.message); }
+  return null;
+}
 const ttsAvailable = () => GTTS_ON;
 async function ttsApi(req, res){
   if (!ttsAvailable()) return json(res, 503, { error:'tts_off' });
@@ -824,6 +845,8 @@ async function ttsApi(req, res){
   const chars = GG_VOICES[l] && Date.now() >= ggDownUntil ? text.length : 0;
   const q = await QUOTA.tts(ip, TTS_PER_IP_DAY, chars, GG_CHARS_DAY);
   if (!q.visitor) return json(res, 429, { error:'limit' });
+  const el = q.budget && await elevenTts(text, l);
+  if (el) return send(res, 200, el, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'eleven' });
   const gg = q.budget && await googleTts(text, l); if (gg) return send(res, 200, gg, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'google' });
   return json(res, 503, { error:'voice_unavailable' });   /* the free tier is spent: the page speaks with the browser's own voice */
 }

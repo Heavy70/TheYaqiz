@@ -51,7 +51,7 @@ ok(/id="askTop"/.test(html) && /class="askrow"/.test(html) && /justify-content:f
 ok(/max_tokens:1500/.test(srv) && /chat cut at max_tokens/.test(srv) && /CHAT_HANDOVER\.test\(last\)/.test(srv), 'replies are never cut mid-word; paid/shared-code questions always show the Aman buttons');
 ok(/max_tokens:1500, thinking:\{ type:'disabled' \}/.test(srv), 'chat turns thinking off so the whole token budget goes to the visible reply');
 const about = fs.readFileSync(__dirname + '/../public/about.html', 'utf8');
-ok(!/ELEVEN|elevenlabs/i.test(srv + html + about) && !/azure/i.test(srv + html + about) && /googleTts\(/.test(srv), 'no ElevenLabs, no Azure; the server voice is Google');
+ok(!/elevenlabs\.io|xi-api-key/i.test(html + about) && !/azure/i.test(srv + html + about) && /elevenTts\(/.test(srv) && /l !== 'ar'/.test(srv) && /EL_CHARS_DAY/.test(srv) && /googleTts\(/.test(srv), 'owner-chosen ElevenLabs voice: Arabic only, capped, key on the server; Google is the fallback');
 ok(/GG_CHARS_DAY/.test(srv) && /ggDownUntil = Date\.now\(\) \+ 3600e3/.test(srv) && /voice_unavailable/.test(srv) && /media-src 'self' data: blob:/.test(srv), 'free-tier daily cap, stand-down when the quota is spent, CSP for audio');
 ok(/Wavenet-B/.test(S.GG_VOICES.ar[1]) && S.ttsLang('مرحبا', 'ar') === 'ar' && S.ttsLang('hello', 'lg') === null, 'male Google voice; Luganda uses the browser');
 ok(/ttsChain\(ttsSplit\(x\)\.map\(ttsFetch\),id,x\)/.test(html) && /speakBrowser\(x\)/.test(html) && /browserSay\(x,id\)/.test(about) && /fetch\('\/api\/tts'/.test(html + about), 'pages use the server voice and fall back to the device male voice');
