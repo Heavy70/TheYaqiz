@@ -790,7 +790,6 @@ async function googleToken(){
 async function googleTts(text, l){
   if (!GTTS_ON || !GG_VOICES[l] || Date.now() < ggDownUntil) return null;
   ttsRoll(); if (ggChars + text.length > GG_CHARS_DAY) return null;
-  if (!await QUOTA.spend('ttschars', text.length, GG_CHARS_DAY)) return null;
   const [code, name] = GG_VOICES[l];
   try {
     const tok = await googleToken();
@@ -812,8 +811,11 @@ async function ttsApi(req, res){
   const l = ttsLang(text, CHAT_LANGS[b.lang] ? b.lang : 'en');
   if (!l) return json(res, 404, { error:'no_voice' });
   const ip = clientIp(req);
-  if (!allowTtsIp(ip) || !await QUOTA.take('tts', ip, TTS_PER_IP_DAY)) return json(res, 429, { error:'limit' });
-  const gg = await googleTts(text, l); if (gg) return send(res, 200, gg, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'google' });
+  if (!allowTtsIp(ip)) return json(res, 429, { error:'limit' });
+  const chars = GG_VOICES[l] && Date.now() >= ggDownUntil ? text.length : 0;
+  const q = await QUOTA.tts(ip, TTS_PER_IP_DAY, chars, GG_CHARS_DAY);
+  if (!q.visitor) return json(res, 429, { error:'limit' });
+  const gg = q.budget && await googleTts(text, l); if (gg) return send(res, 200, gg, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'google' });
   return json(res, 503, { error:'voice_unavailable' });   /* the free tier is spent: the page speaks with the browser's own voice */
 }
 
