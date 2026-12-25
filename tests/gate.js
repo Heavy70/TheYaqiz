@@ -37,7 +37,7 @@ const { createGate, verifyTurnstile } = require('../gate.js');
   assert(/<script src="\/webgate\.js"><\/script>/.test(abt) && /WebGate\.landing\(/.test(abt) && !/id="compare"/.test(abt) && /id="wgHero"/.test(abt), 'landing page: hero badges, no web-vs-app table');
   assert(!/rel="manifest"/.test(idx) && !/rel="manifest"/.test(abt) && !fs.existsSync(path.join(__dirname, '..', 'public', 'manifest.webmanifest')), 'no web app manifest (not installable)');
   assert(!/serviceWorker\.register/.test(idx) && !/serviceWorker\.register/.test(abt), 'no service worker registration');
-  assert(wg.includes("https://play.google.com/store/apps/details?id=ae.yaqiz.app") && /playBadge\(\) \+ badge\('App Store'\)/.test(wg), 'Google Play badge links to the published app');
+  assert(wg.includes('href="/get/android"') && /playBadge\(\) \+ badge\('App Store'\)/.test(wg), 'Google Play badge links to the published app');
   assert(!/apps\.apple\.com|itunes\.apple\.com/.test(idx + abt + wg), 'no App Store link yet');
   assert(/aria-label="' \+ esc\(s\('badgeAria'/.test(wg) && /قريبًا/.test(wg) && /Coming soon/.test(wg), 'Coming soon badges in Arabic and English');
   assert(/saveHist = function/.test(wg) && /loadWatch = function/.test(wg) && /m === 'img' \? 'msg'/.test(wg), 'history, live feed and screenshot mode are removed');
