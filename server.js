@@ -19,6 +19,15 @@ const UH_KEY = (process.env.URLHAUS_AUTH_KEY || '').trim();         // optional:
 const WR_MONTH_CAP = +(process.env.YAQIZ_WR_MONTH_CAP || 90000);   // hard stop below the free tier so it can never bill
 const GATE = require('./gate.js');
 const SEO = require('./seo.js');
+// عرض الإطلاق: البطاقة تظهر فقط حين يؤكد خادم التطبيق أن العرض مفتوح (المدة والمقاعد)
+let offerHit = { t: 0, open: false };
+async function offerOpen() {
+  if (Date.now() - offerHit.t < 60000) return offerHit.open;
+  let open = false;
+  try { const r = await fetch('https://api.theyaqiz.com/v1/offer', { signal: AbortSignal.timeout(4000) }); open = r.ok && (await r.json()).open === true; } catch { open = false; }
+  offerHit = { t: Date.now(), open };
+  return open;
+}
 const DL = require('./dlcount.js').createStat({ bucket: process.env.PLAY_REPORTS_BUCKET || 'pubsite_prod_4861497337370814552', token: () => googleToken() });
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=ae.yaqiz.app';
 const WEB_FREE = Math.min(10, Math.max(1, +(process.env.WEB_FREE_PER_DAY || 3)));      /* free web checks per visitor (IP) per day */
@@ -931,6 +940,7 @@ function route(req, res){
   if (url === '/get/android' && (req.method === 'GET' || req.method === 'HEAD')){
     return send(res, 302, '', { Location: PLAY_URL, 'Cache-Control':'no-store' });
   }
+  if (url === '/api/offer' && req.method === 'GET') return offerOpen().then(open => json(res, 200, { open }));
   if (url === '/api/downloads' && req.method === 'GET') return DL.read().then(v => json(res, 200, v), () => json(res, 200, { n:null }));
   if (url === '/api/config' && req.method === 'GET') return json(res, 200, { free: WEB_FREE, turnstile: TURNSTILE_SITEKEY });
   /* info-only site: every check pipeline is closed on the web; checks live in the YAQIZ app */

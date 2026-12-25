@@ -150,6 +150,7 @@ footer .fcards a{flex:0 1 auto;min-width:0;padding:3px 10px;font-size:10px;line-
 footer .fcards small{font-size:8.5px}
 @media(max-width:600px){footer .fcards{gap:4px}footer .fcards a{padding:3px 5px;font-size:9.5px}}</style>
 <style id="select-contrast">select{color-scheme:dark}select option,select optgroup{background-color:#0F1D2B!important;color:#fff!important}</style>
+<style id="offer-card">#offer:not([hidden]){display:block;padding-top:20px;padding-bottom:64px}.ofc{max-width:640px;margin:0 auto;padding:22px 18px;text-align:center;color:#eef2f7;border:2px solid transparent;border-radius:18px;background:linear-gradient(160deg,#2b4a68,#1b3146 35%,#0F1D2B 70%,#08121c) padding-box,linear-gradient(110deg,#8a6a22,#fff2b0 25%,#c79a3d 50%,#fff6c8 75%,#8a6a22) border-box;box-shadow:0 14px 28px rgba(15,29,43,.35)}.ofc b{display:block;color:#f7e08a;font-size:21px}.ofc span{display:block;color:#f7e08a;font-size:14px;font-weight:600}.ofc ul{list-style:none;margin:10px 0;padding:0;font-size:16px;font-weight:600;line-height:2.1}.ofc small{display:block;color:#D5D9E1;font-size:12.5px}</style>
 </head>
 <body>
 <script>if(self===top&&/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent))try{if(sessionStorage.getItem('wgBn')!=='1'){var s=document.createElement('div');s.id='wg-banner';s.style.height='52px';document.body.appendChild(s)}}catch(e){}</script>
@@ -163,6 +164,7 @@ footer .fcards small{font-size:8.5px}
 <div class="hero"><div class="w"><div class="tx"><div class="hd"><img class="per" src="/persona.jpg?v=4" alt="Yaqiz" width="72" height="72"><span class="tag" id="bd"></span></div><h1 id="h1"></h1><div id="gen"></div><p id="ld"></p>
 <div class="cta"><a class="btn" href="#how" id="cta"></a></div><div class="wg-hero" id="wgHero"></div></div>
 <div class="hv"><video id="pv" controls playsinline preload="none" poster="/promo-poster.jpg?v=2" src="/promo.mp4?v=2"></video><div class="hb"><button class="btn" type="button" id="vAr">العربية</button><button class="btn" type="button" id="vEn">English</button></div><div hidden><div id="pm"></div><div id="vb"></div><div id="pw"></div></div></div></div></div></div>
+<div class="w" id="offer" hidden><div class="ofc"><b id="ofh"></b><span id="ofs"></span><ul id="ofl"></ul><small id="ofn"></small></div></div>
 <div class="stats"><div class="w"><div><div class="c"><b>192</b><span id="s1"></span></div><div class="c"><b>2130</b><span id="s2"></span></div><div class="c"><b>1895</b><span id="s3"></span></div><div class="c"><b>1180</b><span id="s4"></span></div><div class="c"><b>898</b><span id="s5"></span></div></div></div></div>
 <div class="cmap"><img src="/coverage-map.svg?v=4" alt="YAQIZ coverage map: 192 countries" width="1040" height="512" loading="lazy"></div>
 <section id="diff"><div class="w"><h2 id="xh"></h2><div class="feat" id="xf"></div><div id="reqBox" class="iosn"><b id="reqH"></b><p id="reqP" style="margin:6px 0 0"></p></div></div></section>
@@ -208,7 +210,12 @@ function renderB2B(L){const t=B2B[L]||B2B.en;
  $('b2bCard').innerHTML=`<h3>${t.h}</h3><p>${t.p}</p><ul>${t.items.map(i=>`<li><b>${i[0]}</b>${i[1]}</li>`).join('')}</ul><p class="hint">${t.n}</p><div class="row"><a class="btn block" href="mailto:support@theyaqiz.com?subject=${encodeURIComponent('YAQIZ B2B – '+t.h)}">${t.btn}</a><button type="button" class="btn o block" id="b2bClose">${t.close}</button></div>`;
  $('b2bClose').onclick=()=>$('b2bOv').classList.remove('show');}
 $('b2bOv').onclick=e=>{if(e.target.id==='b2bOv')$('b2bOv').classList.remove('show');};
+const OF={ar:{h:"عرض للأفراد",s:"لمدة شهر · لأول 100 مشترك جديد في الإمارات",l:["الاشتراك الشهري: 10 فحوص حية","الاشتراك السنوي: 60 فحصًا حيًا","الاشتراك العائلي: 120 فحصًا حيًا سنويًا"],n:"من 25 ديسمبر 2026 إلى 25 يناير 2027. للفترة المدفوعة الأولى فقط، ويُمنح رصيد السنوي والعائلي شهريًا."},
+en:{h:"Offer for individuals",s:"For one month · first 100 new subscribers in the UAE",l:["Monthly plan: 10 live checks","Yearly plan: 60 live checks","Family plan: 120 live checks a year"],n:"25 December 2026 to 25 January 2027. First paid period only; yearly and family credits are added monthly."}};
+function renderOffer(L){const t=L==='ar'?OF.ar:OF.en,b=$('offer').firstElementChild;b.lang=L==='ar'?'ar':'en';b.dir=L==='ar'?'rtl':'ltr';$('ofh').textContent=t.h;$('ofs').textContent=t.s;$('ofn').textContent=t.n;$('ofl').innerHTML=t.l.map(x=>`<li>${x}</li>`).join('');}
+fetch('/api/offer').then(r=>r.json()).then(j=>{if(j.open===true)$('offer').hidden=false}).catch(()=>{});
 function paint(){
+ renderOffer(st.lang);
  const L=st.lang,t=D.T[L]||D.T.en;
  document.documentElement.lang=L;document.documentElement.dir=RTL[L]?'rtl':'ltr';
  $('brand').textContent=L==='ar'?'يقِظ':'YAQIZ';document.title=(window.YQT&&window.YQT[L])||(L==='ar'?'يقِظ':'YAQIZ')+' – '+t.h1;
