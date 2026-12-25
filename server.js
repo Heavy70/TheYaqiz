@@ -38,7 +38,7 @@ const SEC = {
   'Cross-Origin-Resource-Policy':'same-origin',
   'X-Permitted-Cross-Domain-Policies':'none',
   'X-Robots-Tag':'noai, noimageai',
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 };
 
 const RULES_AR = `قواعد الحكم (التزم بها بدقة):
@@ -255,8 +255,25 @@ function allow(ip){
   perIp.set(ip, n+1); total++; return true;
 }
 
+/* CSP: inline scripts run only if their SHA-256 is listed (no 'unsafe-inline' in script-src). The hashes are built
+   from the exact HTML being sent, so per-language pages and later edits need no manual update. No on*="" attributes. */
+const cspCache = new Map();
+function cspFor(body){
+  const html = body.toString('utf8').replace(/\r\n?/g, '\n');
+  let csp = cspCache.get(html);
+  if (csp) return csp;
+  const hashes = new Set();
+  for (const m of html.matchAll(/<!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){
+    if (m[1] === undefined || /\ssrc\s*=|application\/ld\+json/i.test(m[1])) continue;
+    hashes.add("'sha256-" + require('crypto').createHash('sha256').update(m[2], 'utf8').digest('base64') + "'");
+  }
+  csp = SEC['Content-Security-Policy'].replace("script-src 'self'", () => ["script-src 'self'", ...hashes].join(' '));
+  if (cspCache.size < 200) cspCache.set(html, csp);
+  return csp;
+}
 function send(res, code, body, headers={}){
-  res.writeHead(code, { ...SEC, ...headers });
+  const html = String(headers['Content-Type'] || '').startsWith('text/html');
+  res.writeHead(code, { ...SEC, ...(html ? { 'Content-Security-Policy': cspFor(body) } : {}), ...headers });
   res.end(body);
 }
 function json(res, code, obj){ send(res, code, JSON.stringify(obj), {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); }
