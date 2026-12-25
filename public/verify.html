@@ -62,6 +62,7 @@ article{border:2px solid transparent!important;background:linear-gradient(var(--
   var slug = location.pathname.replace(/^\/verify\/?/, '').replace(/\/+$/, '');
   var i = slug.indexOf('-');
   var card = document.getElementById('card');
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function render(ok, data){
     if (!ok){
       card.className = 'bad';
@@ -74,11 +75,11 @@ article{border:2px solid transparent!important;background:linear-gradient(var(--
     }
     card.innerHTML =
       '<div class="icon">✅</div>' +
-      '<h1 data-l="ar">«' + data.name_ar + '» جهة موثّقة لدى يقِظ</h1>' +
-      '<h1 data-l="en">“' + data.name_en + '” is verified by Yaqiz</h1>' +
+      '<h1 data-l="ar">«' + esc(data.name_ar) + '» جهة موثّقة لدى يقِظ</h1>' +
+      '<h1 data-l="en">“' + esc(data.name_en) + '” is verified by Yaqiz</h1>' +
       '<p data-l="ar">يقِظ تحقّق من هذه الجهة وأدرجها في قاعدة الجهات الموثّقة التي يستعملها تطبيق يقِظ.</p>' +
       '<p data-l="en">Yaqiz has verified this entity and listed it in the trusted-entities database used by the Yaqiz app.</p>' +
-      (data.site_url ? '<p><a class="site" href="' + data.site_url + '" target="_blank" rel="noopener noreferrer">' + data.site_url + '</a></p>' : '');
+      (/^https:\/\//.test(data.site_url || '') ? '<p><a class="site" href="' + esc(data.site_url) + '" target="_blank" rel="noopener noreferrer">' + esc(data.site_url) + '</a></p>' : '');
   }
   if (!slug || i < 0){ render(false); }
   else {
