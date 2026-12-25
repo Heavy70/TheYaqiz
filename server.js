@@ -698,6 +698,8 @@ function cleanChat(b){
   const lg = typeof b.lang === 'string' && CHAT_LANGS[b.lang] ? b.lang : 'en';
   return { m, ctx, lang: lg };
 }
+/* daily limits survive redeploys (Cloud Run only; memory limits alone elsewhere) */
+const QUOTA = require('./quota.js').createQuota({ project: process.env.K_SERVICE ? (process.env.GOOGLE_CLOUD_PROJECT || 'ultimate-delight-zwh20') : '', token: () => googleToken(), secret: process.env.YAQIZ_ORIGIN_SECRET });
 let chDay = new Date().toISOString().slice(0,10), chIp = new Map(), chTotal = 0;
 function allowChat(ip){
   const d = new Date().toISOString().slice(0,10);
@@ -712,6 +714,7 @@ async function chatApi(req, res){
   if (!allowChat(ip)) return json(res, 429, { error:'limit' });
   let b; try { b = JSON.parse(await readBody(req, 60 * 1024)); } catch(e){ return json(res, 400, { error:'bad_request' }); }
   const c = cleanChat(b); if (!c) return json(res, 400, { error:'bad_request' });
+  if (!await QUOTA.take('chat', ip, CHAT_PER_IP_DAY, CHAT_GLOBAL_DAY)) return json(res, 429, { error:'limit' });
   /* the script of the latest question wins over the app language, so the prompt never asks for two languages at once */
   const last = c.m[c.m.length - 1].content;
   if (/[\u0600-\u06FF]/.test(last) && !['ar','ur','fa'].includes(c.lang)) c.lang = 'ar';
@@ -787,6 +790,7 @@ async function googleToken(){
 async function googleTts(text, l){
   if (!GTTS_ON || !GG_VOICES[l] || Date.now() < ggDownUntil) return null;
   ttsRoll(); if (ggChars + text.length > GG_CHARS_DAY) return null;
+  if (!await QUOTA.spend('ttschars', text.length, GG_CHARS_DAY)) return null;
   const [code, name] = GG_VOICES[l];
   try {
     const tok = await googleToken();
@@ -807,7 +811,8 @@ async function ttsApi(req, res){
   if (!text) return json(res, 400, { error:'bad_request' });
   const l = ttsLang(text, CHAT_LANGS[b.lang] ? b.lang : 'en');
   if (!l) return json(res, 404, { error:'no_voice' });
-  if (!allowTtsIp(clientIp(req))) return json(res, 429, { error:'limit' });
+  const ip = clientIp(req);
+  if (!allowTtsIp(ip) || !await QUOTA.take('tts', ip, TTS_PER_IP_DAY)) return json(res, 429, { error:'limit' });
   const gg = await googleTts(text, l); if (gg) return send(res, 200, gg, { 'Content-Type':'audio/mpeg', 'Cache-Control':'no-store', 'X-Voice':'google' });
   return json(res, 503, { error:'voice_unavailable' });   /* the free tier is spent: the page speaks with the browser's own voice */
 }
