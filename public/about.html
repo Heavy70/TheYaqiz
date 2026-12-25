@@ -273,9 +273,9 @@ function draw(){const t=tt(),box=$('msgs');
  $('send').disabled=cbusy}
 window.chatDraw=draw;
 async function ask(x){x=String(x||'').trim().slice(0,1000);if(!x||cbusy)return;const t=tt();cm.push({r:'user',c:x});cbusy=true;$('cinp').value='';draw();let out,ok=false;
- try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:SL[st.lang]?st.lang:'en',messages:cm.filter(m=>m.r==='user'||m.ok!==false).slice(-10).map(m=>({role:m.r,content:m.c}))})});
-  const j=await r.json().catch(()=>({}));ok=r.ok&&!!j.reply;out=ok?j.reply:(r.status===429?t.c_lim:t.c_err)}catch(e){out=t.c_err}
- cbusy=false;cm.push({r:'assistant',c:out,ok});draw();if(ok)say(out)}
+ let lim=false;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:SL[st.lang]?st.lang:'en',messages:cm.filter(m=>m.r==='user'||m.ok!==false).slice(-10).map(m=>({role:m.r,content:m.c}))})});
+  const j=await r.json().catch(()=>({}));ok=r.ok&&!!j.reply;lim=r.status===429;out=ok?j.reply:(lim?t.c_lim:t.c_err)}catch(e){out=t.c_err}
+ cbusy=false;cm.push({r:'assistant',c:out,ok});draw();if(ok||lim)say(out)}   /* the daily-limit notice is spoken too: a silent reply reads as a broken voice */
 function micToggle(){if(listening){try{rec.stop()}catch(e){}return}
  stopSay();unlock();$('cinp').value='';rec=new SR();rec.lang=SRL[st.lang]||'en-US';rec.interimResults=true;rec.continuous=true;
  let sil=null;const arm=()=>{clearTimeout(sil);sil=setTimeout(()=>{try{rec.stop()}catch(e){}},1700)};sil=setTimeout(()=>{try{rec.stop()}catch(e){}},7000);
