@@ -57,9 +57,9 @@ function renderHome(src, lang){
 
 /* every sub-page gets the same Back and Home buttons, added here once */
 const NAV = '<nav id="yq-nav" dir="rtl" style="position:sticky;top:0;z-index:99;display:flex;gap:10px;justify-content:center;padding:8px;background:#0F1D2B">'
-  + ['<a href="/" onclick="if(history.length>1){history.back();return false}"', '>رجوع · Back</a>', '<a href="/"', '>الرئيسية · Home</a>']
+  + ['<a href="/" id="yq-back"', '>رجوع · Back</a>', '<a href="/"', '>الرئيسية · Home</a>']
     .map((x, i) => i % 2 ? ' style="color:#f7e08a;border:2px solid #c79a3d;border-radius:12px;padding:6px 18px;text-decoration:none;font-weight:700;background:#1b3146"' + x : x).join('')
-  + '</nav>';
+  + '</nav><script>document.getElementById("yq-back").addEventListener("click",function(e){if(history.length>1){e.preventDefault();history.back()}})</script>';
 function addNav(src){ return src.includes('id="yq-nav"') ? src : src.replace(/<body[^>]*>/, m => m + '\n' + NAV); }
 
 /* sub-pages (privacy, updates, business): add social tags built from their own title/description/canonical */
