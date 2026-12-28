@@ -82,6 +82,7 @@ article{border:2px solid transparent!important;background:linear-gradient(var(--
 <li>لا نتتبع موقعك الدقيق.</li></ul>
 
 <h2>درع يقِظ وخدمة VPN (أندرويد، اختياري)</h2>
+<p>عند الفحص (من الإصدار 1.0.30) يسأل الدرع Google Play (Play Integrity) هل يعمل الآن تطبيق من خارج المتجر يرى الشاشة أو يتحكم بالهاتف. يمر الجواب بخادم يقِظ ولا نحفظه. ولا نرسل قائمة تطبيقاتك.</p>
 <p>عند تفعيل «منع المواقع الخبيثة» وبعد موافقتك، يستعمل يقِظ خدمة VpnService في أندرويد بوصفها VPN محليًا على الجهاز لأسماء المواقع (DNS) فقط. تُقارن الأسماء على هاتفك بقائمة المواقع الخبيثة، ثم تُرسل مشفّرة إلى Quad9، أو Cloudflare إن تعذّر، لمعرفة عنوان الموقع وحجب الخبيث. لا يمر محتوى تصفحك عبر هذه الخدمة، ولا نحفظ المواقع التي تزورها، ولا نرسلها إلى خادم يقِظ. يبقى على هاتفك عدد المواقع المحجوبة، ويظهر اسم الموقع المحجوب في تنبيه. يمكنك إيقاف الخدمة متى شئت. وإن تركتها مفعّلة فقد تعمل من جديد بعد إعادة تشغيل الهاتف أو تحديث التطبيق.</p>
 <p>لكشف برامج التجسس المعروفة (من الإصدار 1.0.29) يطابق الدرع أسماء التطبيقات المثبتة وبصمات توقيعها مع قائمة مخزّنة في التطبيق، ويحجب نطاقاتها المعروفة. تجري المطابقة كلها على هاتفك، ولا تُرسل قائمة تطبيقاتك ولا النتيجة إلينا.</p>
 
@@ -142,6 +143,7 @@ article{border:2px solid transparent!important;background:linear-gradient(var(--
 <li>We do not track your precise location.</li></ul>
 
 <h2>Yaqiz Shield and VPN service (Android, optional)</h2>
+<p>During a scan (from version 1.0.30) Shield asks Google Play (Play Integrity) whether an app from outside the store that can view or control the screen is running. The answer passes through the Yaqiz server and is not stored. Your app list is not sent.</p>
 <p>When you turn on “Block malicious sites” and agree, Yaqiz uses Android VpnService as a local on-device VPN for site names (DNS) only. Names are compared on your phone with a list of malicious sites, then sent encrypted to Quad9, or Cloudflare if that fails, to find the address and block malicious ones. Page content does not pass through this service, we do not keep the sites you visit, and we do not send them to the Yaqiz server. A count of blocked sites stays on your phone, and a blocked site’s name appears in an alert. You can turn it off at any time. If you leave it on, it may start again after the phone restarts or the app is updated.</p>
 <p>To detect known spyware (from version 1.0.29), Shield matches installed app names and signing fingerprints against a list stored in the app, and blocks known spyware domains. All matching happens on your phone; your app list and the results are never sent to us.</p>
 
