@@ -969,6 +969,7 @@ function route(req, res){
   if (!pageOk(clientIp(req))) return send(res, 429, 'Too many requests', {'Retry-After':'60'});
   if (url.startsWith('/api/') && url !== '/api/health' && !apiAllowed(req)) return json(res, 403, { error:'forbidden' });
   if (url.startsWith('/api/') && !burstOk(clientIp(req))) return json(res, 429, { error:'limit' });
+  if (url === '/.well-known/security.txt') return send(res, 200, 'Contact: mailto:support@theyaqiz.com\nExpires: 2027-12-29T00:00:00Z\nPreferred-Languages: ar, en\n', { 'Content-Type':'text/plain; charset=utf-8' });
   if (url === '/get/android' && (req.method === 'GET' || req.method === 'HEAD')){
     return send(res, 302, '', { Location: PLAY_URL, 'Cache-Control':'no-store' });
   }
