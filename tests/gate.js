@@ -32,7 +32,7 @@ const { createGate, verifyTurnstile } = require('../gate.js');
 
   /* ---- client wiring: the gate is loaded, the app-like features are gone, Google Play is linked, iOS is Coming soon ---- */
   const fs = require('fs'), pub = f => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
-  const idx = pub('index.html'), abt = pub('about.html'), wg = pub('webgate.js');
+  const idx = pub('index.html'), abt = pub('about.html') + pub('landing.js'), wg = pub('webgate.js');
   assert(/<script src="\/webgate\.js"><\/script>[\s\S]*WebGate\.init\(\);[^\n]*\napplyLang\(\);/.test(idx), 'index loads webgate.js and initialises it before the first paint');
   assert(/<script src="\/webgate\.js"><\/script>/.test(abt) && /WebGate\.landing\(/.test(abt) && !/id="compare"/.test(abt) && /id="wgHero"/.test(abt), 'landing page: hero badges, no web-vs-app table');
   assert(!/rel="manifest"/.test(idx) && !/rel="manifest"/.test(abt) && !fs.existsSync(path.join(__dirname, '..', 'public', 'manifest.webmanifest')), 'no web app manifest (not installable)');
@@ -63,8 +63,8 @@ const { createGate, verifyTurnstile } = require('../gate.js');
       assert.strictEqual(r.code, 410, u + ' is closed'); assert.strictEqual(J(r).error, 'app_only');
     }
     /* the old web checker is not served: home and /index.html give the info page, checker scripts 404 */
-    const home = await call('GET', '/?app=1'); assert.strictEqual(home.code, 200); assert(/c_hello/.test(home.body) && !/id="ckf"/.test(home.body));
-    assert(/c_hello/.test((await call('GET', '/index.html')).body));
+    const home = await call('GET', '/?app=1'); assert.strictEqual(home.code, 200); assert(/data-page="home"/.test(home.body) && !/id="ckf"/.test(home.body));
+    assert(/data-page="home"/.test((await call('GET', '/index.html')).body));
     assert.strictEqual((await call('GET', '/engine.js')).code, 404);
     const bot = await call('POST', '/api/chat', { 'user-agent': 'curl/8.0', 'content-type': 'application/json' }, '{}');
     assert.strictEqual(bot.code, 403, 'scripts are refused by the existing anti-scraping rules');

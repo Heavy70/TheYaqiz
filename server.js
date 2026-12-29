@@ -34,7 +34,7 @@ const WEB_FREE = Math.min(10, Math.max(1, +(process.env.WEB_FREE_PER_DAY || 3)))
 const WEB_GATE = GATE.createGate({ free: WEB_FREE, secret: (process.env.WEB_PASS_SECRET || '').trim() });  /* WEB_PASS_SECRET signs web passes only: it is unrelated to the mobile app's keys (those live on yaqiz-api) */
 const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim(), TURNSTILE_SITEKEY = (process.env.TURNSTILE_SITEKEY || '').trim();  /* Cloudflare Turnstile; both unset = captcha off */
 
-const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8',
+const TYPES = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.webp':'image/webp', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json; charset=utf-8',
   '.png':'image/png', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.jpg':'image/jpeg', '.mp4':'video/mp4' };
 
 const SEC = {
@@ -855,11 +855,11 @@ const WEB_CHECKER_FILES = new Set(['/engine.js', '/registry.js', '/jsQR.js', '/j
 function moved(res, to){ res.writeHead(301, {...SEC, Location:to, 'Cache-Control':'public, max-age=3600'}); res.end(); }
 const pageCache = new Map();
 function sendPage(res, name, render){
-  const key = name + '|' + res.req.url.split('?')[0];
+  const key = name + '|' + res.req.url.split('?')[0].slice(0, 80);
   let body = pageCache.get(key);
   if (!body){
     try { body = render(fs.readFileSync(path.join(PUB, name), 'utf8')); } catch(e){ console.error('page', name, e && e.message); return send(res, 500, 'Server error'); }
-    if (pageCache.size < 100) pageCache.set(key, body);
+    if (pageCache.size < 200) pageCache.set(key, body);
   }
   send(res, 200, body, {'Content-Type':TYPES['.html'], 'Cache-Control':'no-cache'});
 }
@@ -870,13 +870,22 @@ function serveStatic(req, res){
   /* Home page = the YAQIZ2 landing page; the web checker + Ask Yaqiz stay at /?app=1 (any query string, e.g. ?demo=ask or a share link, still opens the checker) */
   /* info-only site: the home page is always the YAQIZ info page; the old web checker (index.html and its scripts) is not served */
   if (p === '/about.html' || p === '/about') return moved(res, '/');
-  if (p.length > 1 && p.endsWith('/') && SEO.LANGS.includes(p.slice(1, -1))) return moved(res, p.slice(0, -1));
   if (p === '/index.html') p = '/';
-  if (p === '/' || SEO.LANGS.includes(p.slice(1))) return sendPage(res, 'about.html', h => SEO.renderHome(h, p.slice(1)));
+  /* /, /en, /plans, /en/plans ... : one address per page and language (seo.js) */
+  const seg = p.replace(/\/+$/, '').split('/').slice(1), lang = SEO.LANGS.includes(seg[0]) ? seg.shift() : '', page = seg.length ? seg[0] : 'home';
+  if (seg.length < 2 && SEO.PAGES.includes(page) && !(seg.length && page === 'home')){
+    if (p.length > 1 && p.endsWith('/')) return moved(res, p.replace(/\/+$/, ''));
+    return sendPage(res, 'about.html', h => SEO.renderPage(h, lang, page));
+  }
+  if (lang && seg.length === 1 && SEO.DOCS.includes(page)) return moved(res, '/' + page + '?lang=' + (lang === 'ar' ? 'ar' : 'en'));
+  if (p === '/shell.js') return send(res, 200, SEO.shellJs(fs.readFileSync(path.join(PUB, 'shell.js'), 'utf8')), {'Content-Type':TYPES['.js'], 'Cache-Control':'no-cache'});
+  if (p === '/coverage-map-light.svg') return send(res, 200, SEO.lightMap(fs.readFileSync(path.join(PUB, 'coverage-map.svg'), 'utf8')), {'Content-Type':TYPES['.svg'], 'Cache-Control':'public, max-age=3600'});
+  if (p === '/sitemap.xml') return send(res, 200, SEO.sitemap(), {'Content-Type':TYPES['.xml'] || 'application/xml', 'Cache-Control':'public, max-age=3600'});
   if (WEB_CHECKER_FILES.has(p)) return send(res, 404, 'Not found');
   if (p === '/privacy') p = '/privacy.html';
   if (p === '/business') p = '/business.html';   // «يقِظ للشركات والمؤسسات»: صفحة B2B بلا أسعار منشورة
   if (p === '/business-demo') p = '/business-demo.html';   // نموذج توضيحي للوحة الإدارة وواجهة API (ببيانات غير حقيقية)
+  if (p === '/shield') p = '/shield.html';
   if (p === '/updates') p = '/updates.html';   // «التحديثات الجديدة»: صفحة مستقلة لمميزات الإصدارات
   if (p === '/traffic-fine-scam') p = '/traffic-fine-scam.html';
   if (/^\/(emirates-post-(fee|address|email-whatsapp)-scam|salik-scam-message|fake-job-offer-scam|scam-quiz|articles|(whatsapp|romance)-scam-messages)$/.test(p)) p += '.html';
@@ -901,7 +910,7 @@ function serveStatic(req, res){
       fs.createReadStream(f, {start:a, end:z}).pipe(res);
     });
   }
-  if (['/verify.html', '/business-demo.html', '/privacy.html', '/updates.html', '/business.html', '/traffic-fine-scam.html', '/salik-scam-message.html', '/fake-job-offer-scam.html', '/scam-quiz.html', '/emirates-post-fee-scam.html', '/emirates-post-address-scam.html', '/emirates-post-email-whatsapp-scam.html', '/articles.html', '/whatsapp-scam-messages.html', '/romance-scam-messages.html'].includes(p)) return sendPage(res, p.slice(1), SEO.addSocial);
+  if (['/shield.html', '/verify.html', '/business-demo.html', '/privacy.html', '/updates.html', '/business.html', '/traffic-fine-scam.html', '/salik-scam-message.html', '/fake-job-offer-scam.html', '/scam-quiz.html', '/emirates-post-fee-scam.html', '/emirates-post-address-scam.html', '/emirates-post-email-whatsapp-scam.html', '/articles.html', '/whatsapp-scam-messages.html', '/romance-scam-messages.html'].includes(p)) return sendPage(res, p.slice(1), SEO.renderDoc);
   fs.readFile(f, (err, data) => {
     if (err) return send(res, 404, 'Not found', {'X-Robots-Tag':'noindex'});   /* real 404: never a soft one, never the old checker */
     const ext = path.extname(f);
@@ -938,7 +947,7 @@ function pageOk(ip){
   const m = Math.floor(Date.now() / 60000);
   if (m !== pgMin){ pgMin = m; pg = new Map(); }
   const n = (pg.get(ip) || 0) + 1; pg.set(ip, n);
-  return n <= 150;
+  return n <= 400;   /* a page is about 10 requests, and a whole school or office can share one address */
 }
 async function gateApi(req, res){
   if (req.method !== 'POST') return json(res, 405, { error:'method' });
