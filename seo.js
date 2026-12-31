@@ -99,6 +99,18 @@ function renderPage(src, lang, page){
   return h.replace('<!--SHELL-->', () => top).replace('<!--/SHELL-->', () => foot).replace(/<!--\/?GATE-->/g, '');
 }
 
+/* every awareness article ends with the app link, the latest video and three related articles, so readers and search engines find the rest */
+const SHORT = { 'traffic-fine-scam':['مخالفة مرورية مزيفة','Fake traffic fine'], 'salik-scam-message':['رسالة سالك مزيفة','Fake Salik message'], 'fake-job-offer-scam':['عرض عمل وهمي','Fake job offer'], 'emirates-post-fee-scam':['رسوم توصيل طرد','Parcel fee scam'], 'emirates-post-address-scam':['رسالة «عنوانك ناقص»','Incomplete address scam'], 'emirates-post-email-whatsapp-scam':['بريد أو واتساب باسم البريد','Email or WhatsApp in the post’s name'], 'whatsapp-scam-messages':['رسائل الاحتيال على واتساب','WhatsApp scam messages'], 'romance-scam-messages':['الاحتيال العاطفي','Romance scams'], 'scam-quiz':['اختبار: هل تكتشف الاحتيال؟','Quiz: can you spot the scam?'] };
+const VIDEO = 'https://www.youtube.com/shorts/ogAIoWG9Vjo';
+function articleExtras(h, page, title, desc, url){
+  const keys = Object.keys(SHORT), i = keys.indexOf(page), rel = [1, 2, 3].map(n => keys[(i + n) % keys.length]);
+  const block = l => { const ar = l === 'ar', k = ar ? 0 : 1;
+    return `<h2>${ar ? 'افحص قبل أن تضغط' : 'Check before you tap'}</h2>\n<p><a class="btn" href="/get/android" target="_blank" rel="noopener">${ar ? 'نزّل يقِظ لأندرويد' : 'Get Yaqiz for Android'}</a> <a href="${VIDEO}" target="_blank" rel="noopener">${ar ? 'شاهد كيف يعمل في 26 ثانية' : 'See how it works in 26 seconds (Arabic video)'}</a></p>\n<p>${ar ? 'اقرأ أيضًا' : 'Read also'}: ${rel.map(r => `<a href="/${r}">${esc(SHORT[r][k])}</a>`).join(' · ')}</p>\n`; };
+  h = h.replace(/(<article data-l="(ar|en)"[\s\S]*?)(<\/article>)/g, (m, x, l, z) => x + block(l) + z);
+  const ld = { '@context':'https://schema.org', '@type':'Article', headline:title.split(' — ')[0], description:desc, inLanguage:['ar', 'en'], mainEntityOfPage:url, image:ORIGIN + '/og.png', author:{ '@id':ORIGIN + '/#org' }, publisher:{ '@type':'Organization', '@id':ORIGIN + '/#org', name:'YAQIZ', logo:ORIGIN + '/icon-512.png' } };
+  return page === 'scam-quiz' ? h : h.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
+}
+
 /* the Arabic/English pages (privacy, updates, business, articles ...): same shell, social tags built from their own title/description/canonical */
 function renderDoc(src){
   const g = re => (src.match(re) || [])[1];
@@ -107,6 +119,7 @@ function renderDoc(src){
   let sw = '';
   let h = src.replace(/<header>(<div class="sw">[\s\S]*?<\/div>)\s*<\/header>/, (m, x) => { sw = x; return ''; });
   if (title && desc && url && !h.includes('property="og:')) h = h.replace('</title>', () => '</title>\n' + social(title, desc, url, 'ar'));
+  if (ARTICLES.includes(page)) h = articleExtras(h, page, title, desc, url);
   const [top, foot] = shell(DOCS.includes(page) ? page : 'articles', 'ar', '', sw, '');
   return h.replace('<!--STYLES-->', () => STYLES).replace('<body>', () => '<body class="y-doc">\n' + top).replace('</body>', () => foot + '\n<script src="/shell.js"></script>\n</body>');
 }
